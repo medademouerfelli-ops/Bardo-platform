@@ -3,7 +3,7 @@
   "version": "2.0.0",
   "private": true,
   "description": "AIESEC Bardo: attraction form, product routing, CV/opportunity matching and decision dashboard",
-  "engines": { "node": ">=22.5.0" },
+  "engines": { "node": "22.x" },
   "scripts": { "dev": "node server.js", "seed": "node seed.js", "test": "node --test test/*.test.js" },
   "dependencies": { "@neondatabase/serverless": "^1.0.0" }
 }
