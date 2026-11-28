@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AIESEC Bardo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script><script src="/theme.js"></script>
+<style>
+ body{font-family:Inter,sans-serif}.ms{font-family:'Material Symbols Outlined';font-size:20px;line-height:1;vertical-align:middle;font-weight:400}
+ .card{background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+ .pill{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:99px;font-size:11px;font-weight:700;white-space:nowrap}
+ .nav a{display:flex;align-items:center;gap:12px;padding:10px 16px;border-radius:8px;color:#414754;font-weight:600;cursor:pointer;transition:background .15s}
+ .nav a:hover{background:#dbeafb}.nav a.on{background:#0073df;color:#fff;box-shadow:0 1px 3px #0003}
+ .view{display:none}.view.on{display:block}
+ th{font-size:11px;letter-spacing:.04em;color:#49607e;text-align:left;padding:12px 16px;background:#edf4ff;font-weight:700;white-space:nowrap}
+ td{padding:12px 16px;font-size:13px;border-top:1px solid #edf4ff;vertical-align:middle}
+ tbody tr.click:hover{background:#f7f9ff;cursor:pointer}
+ .in{height:40px;padding:0 12px;border-radius:8px;background:#edf4ff;border:2px solid transparent;font-size:14px;width:100%}
+ textarea.in{height:auto;padding:10px 12px}
+ .in:focus{outline:none;background:#fff;border-color:#005bb2}
+ .btn{height:40px;padding:0 16px;border-radius:8px;font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:8px;transition:background .15s;white-space:nowrap}
+ .btn.p{background:#005bb2;color:#fff}.btn.p:hover{background:#00468c}.btn.s{background:#e2efff;color:#005bb2}.btn.s:hover{background:#dbeafb}.btn.r{background:#d34029;color:#fff}.btn.r:hover{background:#b02612}
+ .btn.sm{height:32px;padding:0 12px;font-size:12px}.btn:disabled{opacity:.55;cursor:default}
+ .chip{display:inline-block;padding:1px 8px;border-radius:6px;font-size:11px;font-weight:600;margin:0 4px 4px 0}
+ .chip.g{background:#d1fae5;color:#065f46}.chip.m{background:#eef1f6;color:#49607e}
+ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid #005bb2;outline-offset:2px}
+ #drawer{transform:translateX(100%);transition:transform .25s}#drawer.on{transform:none}
+ dialog{border:0;border-radius:16px;padding:0;max-width:560px;width:calc(100% - 32px);box-shadow:0 20px 60px #0004}dialog::backdrop{background:#0006}
+ @media (prefers-reduced-motion:reduce){#drawer{transition:none}}
+ @media(max-width:1023px){aside#side{display:none}.lpad{padding-left:0!important}header#top{left:0!important}}
+</style></head>
+<body class="bg-surface text-on-surface antialiased">
+
+<div id="gate" class="fixed inset-0 z-[100] bg-surface grid place-items-center p-6">
+  <form id="gate-form" class="card p-8 w-full max-w-sm">
+    <div class="w-10 h-10 rounded-lg bg-primary text-white grid place-items-center font-display font-extrabold mb-4">A</div>
+    <h1 class="font-display font-bold text-2xl tracking-tight">Bardo sign in</h1>
+    <p class="text-sm text-on-surface-variant mt-1 mb-5">Enter the committee admin key to open the dashboard.</p>
+    <label class="sr-only" for="key">Admin key</label>
+    <input id="key" type="password" class="in" style="height:44px" placeholder="Admin key" autocomplete="current-password">
+    <p id="gate-err" class="text-error text-xs mt-2 min-h-[16px]" role="alert"></p>
+    <button class="btn p mt-3 w-full justify-center" style="height:44px">Open dashboard</button>
+  </form>
+</div>
+
+<aside id="side" class="fixed left-0 top-0 h-full w-72 bg-white z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,.04)]">
+  <div>
+    <div class="h-16 px-6 flex items-center gap-3"><div class="w-9 h-9 rounded-lg bg-primary text-white grid place-items-center font-display font-extrabold">A</div>
+      <div><div class="font-display font-bold leading-none tracking-tight">AIESEC Bardo</div><div class="text-[11px] text-secondary mt-1">From first form to realization</div></div></div>
+    <nav class="nav flex flex-col gap-1 px-4 mt-4" id="nav" aria-label="Sections">
+      <a data-v="dash" class="on" tabindex="0"><span class="ms">dashboard</span>Dashboard</a>
+      <a data-v="attraction" tabindex="0"><span class="ms">campaign</span>Attraction</a>
+      <a data-v="pipeline" tabindex="0"><span class="ms">groups</span><span class="flex-1">Pipeline</span><span id="nav-count" class="pill bg-secondary-container text-on-secondary-container">0</span></a>
+      <a data-v="opps" tabindex="0"><span class="ms">work</span>Opportunities</a>
+      <a data-v="matching" tabindex="0"><span class="ms">join_inner</span>Matching</a>
+      <a data-v="team" tabindex="0"><span class="ms">account_tree</span>Teams</a>
+      <a data-v="auto" tabindex="0"><span class="ms">bolt</span>Automations</a>
+      <a data-v="mail" tabindex="0"><span class="ms">outbox</span>Email outbox</a>
+    </nav>
+  </div>
+  <div class="m-4 p-4 rounded-xl bg-surface-container-low text-sm">
+    <div class="font-semibold mb-1">Public form</div>
+    <a href="/apply" target="_blank" class="text-primary font-semibold hover:underline">/apply</a>
+    <div class="text-xs text-on-surface-variant mt-1">Personal links for members are in Attraction.</div>
+  </div>
+</aside>
+
+<div class="lpad pl-72">
+<header id="top" class="fixed top-0 left-72 right-0 h-16 bg-surface/80 backdrop-blur-xl z-40 flex items-center justify-between gap-3 px-4 sm:px-6 shadow-[0_1px_8px_rgba(0,0,0,.04)]">
+  <div class="relative w-full max-w-md"><span class="ms absolute left-3 top-1/2 -translate-y-1/2 text-outline">search</span>
+    <label class="sr-only" for="search">Search applicants</label>
+    <input id="search" class="w-full h-10 pl-10 pr-4 bg-surface-container-low rounded-lg text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Search name, email, reference, university"></div>
+  <div class="flex items-center gap-3"><span id="updated" class="text-outline text-xs hidden md:inline"></span>
+    <button id="refresh" class="btn s"><span class="ms">refresh</span><span class="hidden sm:inline">Refresh</span></button></div>
+</header>
+
+<main class="pt-16"><div class="p-4 sm:p-6 max-w-[1500px] mx-auto">
+  <nav class="lg:hidden flex gap-2 overflow-x-auto pb-3 -mx-1 px-1" id="mnav" aria-label="Sections (mobile)"></nav>
+  <section id="v-dash" class="view on space-y-6"></section>
+  <section id="v-attraction" class="view space-y-6"></section>
+  <section id="v-pipeline" class="view space-y-4"></section>
+  <section id="v-opps" class="view space-y-4"></section>
+  <section id="v-matching" class="view space-y-4"></section>
+  <section id="v-team" class="view space-y-6"></section>
+  <section id="v-auto" class="view space-y-6"></section>
+  <section id="v-mail" class="view space-y-4"></section>
+</div></main></div>
+
+<div id="scrim" class="fixed inset-0 bg-black/30 z-[60] hidden"></div>
+<aside id="drawer" class="fixed right-0 top-0 h-full w-full max-w-lg bg-white z-[70] shadow-2xl overflow-y-auto" aria-label="Applicant details"><div id="drawer-body" class="p-6"></div></aside>
+<dialog id="dlg"><div id="dlg-body" class="p-6"></div></dialog>
+<div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[120] hidden px-4 py-3 rounded-xl bg-inverse-surface text-white text-sm shadow-xl" style="background:#24323f" role="status"></div>
+<script src="/app.js"></script><script src="/app2.js"></script>
+</body></html>

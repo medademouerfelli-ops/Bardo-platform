@@ -1,0 +1,9 @@
+{
+  "rewrites": [
+    { "source": "/apply", "destination": "/register.html" },
+    { "source": "/verify", "destination": "/api" },
+    { "source": "/api/:path*", "destination": "/api" }
+  ],
+  "crons": [{ "path": "/api/cron/daily", "schedule": "0 7 * * *" }],
+  "functions": { "api/index.js": { "maxDuration": 30 } }
+}

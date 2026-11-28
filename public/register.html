@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Attraction Form · AIESEC Bardo</title>
+<meta name="description" content="Start your AIESEC journey: tell us what international experience you want.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script><script src="/theme.js"></script>
+<style>
+ body{font-family:Inter,sans-serif}
+ .f{width:100%;min-height:48px;padding:0 14px;border-radius:10px;background:#edf4ff;border:2px solid transparent;font-size:16px;color:#0f1d29;transition:border-color .15s,background .15s}
+ textarea.f{padding:12px 14px;resize:vertical}
+ .f:focus{outline:none;background:#fff;border-color:#005bb2}
+ .f[aria-invalid=true]{border-color:#ba1a1a;background:#fff}
+ .err{color:#ba1a1a;font-size:13px;margin-top:6px}
+ .l{display:block;font-size:14px;font-weight:600;margin-bottom:8px;color:#0f1d29}
+ .opt{position:relative;display:block}
+ .opt input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer;margin:0}
+ .opt>span{display:flex;align-items:center;gap:12px;min-height:48px;padding:10px 14px;border-radius:10px;background:#edf4ff;border:2px solid transparent;transition:.15s}
+ .opt>span:before{content:"";flex:none;width:18px;height:18px;border-radius:99px;border:2px solid #717785;background:#fff}
+ .opt.cb>span:before{border-radius:5px}
+ .opt input:checked+span{background:#fff;border-color:#005bb2;box-shadow:0 0 0 3px #d6e3ff}
+ .opt input:checked+span:before{border-color:#005bb2;background:radial-gradient(#005bb2 45%,#fff 50%)}
+ .opt.cb input:checked+span:before{background:#005bb2 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3L13 4.5' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat}
+ .opt input:focus-visible+span{outline:2px solid #005bb2;outline-offset:2px}
+ .star{font-size:34px;line-height:1;color:#c1c6d6;cursor:pointer;background:none;border:0;padding:4px}
+ .star.on{color:#f5a300}.star:focus-visible{outline:2px solid #005bb2;border-radius:6px}
+ .step{display:none}.step.on{display:block}
+ @media (prefers-reduced-motion:no-preference){.step.on{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+</style></head>
+<body class="bg-surface text-on-surface min-h-screen">
+<div class="grid lg:grid-cols-[5fr_7fr] min-h-screen">
+  <aside class="bg-primary text-white p-6 sm:p-10 lg:p-12 flex flex-col justify-between lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
+    <div class="flex items-center gap-3"><div class="w-10 h-10 rounded-lg bg-white text-primary grid place-items-center font-display font-extrabold text-xl">A</div><span class="font-display font-bold tracking-tight">AIESEC Bardo</span></div>
+    <div class="my-8 lg:my-10">
+      <h1 class="font-display font-extrabold text-3xl sm:text-4xl lg:text-5xl leading-[1.05] tracking-tight">Live it with AIESEC</h1>
+      <p class="mt-4 text-primary-fixed leading-relaxed max-w-md">Ready to take your university experience beyond borders? Discover international opportunities, gain professional experience and explore new cultures.</p>
+      <p class="mt-4 text-primary-fixed leading-relaxed max-w-md hidden sm:block">Your answers help us connect you with opportunities that match your profile. You can also get an account on AIESEC.org, where exchange opportunities are published.</p>
+      <a href="https://pfe.book.aiesec.org.tn" target="_blank" rel="noopener" class="inline-block mt-5 px-4 py-2.5 rounded-lg bg-white text-primary font-semibold hover:bg-primary-fixed transition-colors">Explore PFE opportunities</a>
+    </div>
+    <ol class="space-y-3 text-sm hidden sm:block" id="side-steps"></ol>
+  </aside>
+
+  <main class="p-5 sm:p-10 lg:p-16 flex items-start lg:items-center">
+  <form id="form" class="w-full max-w-xl mx-auto" novalidate>
+    <input type="text" name="website" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true">
+    <div id="guided" class="hidden mb-6 p-4 rounded-xl bg-primary-fixed text-on-primary-fixed text-sm"></div>
+    <div class="sm:hidden text-sm font-semibold text-secondary mb-4" id="mobile-step"></div>
+
+    <section class="step on" data-step="0">
+      <h2 class="font-display font-bold text-2xl tracking-tight mb-1">Personal information</h2>
+      <p class="text-on-surface-variant text-sm mb-6">We use your email to confirm it is really you.</p>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div><label class="l" for="first_name">First name</label><input class="f" id="first_name" name="first_name" autocomplete="given-name"><div class="err" data-for="first_name"></div></div>
+        <div><label class="l" for="last_name">Last name</label><input class="f" id="last_name" name="last_name" autocomplete="family-name"><div class="err" data-for="last_name"></div></div>
+        <div class="sm:col-span-2"><label class="l" for="email">Email address</label><input class="f" id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="name@university.tn"><div class="err" data-for="email"></div></div>
+        <div class="sm:col-span-2"><label class="l" for="phone">Phone number</label><input class="f" id="phone" name="phone" type="tel" autocomplete="tel" placeholder="+216 20 123 456"><div class="err" data-for="phone"></div></div>
+        <div><label class="l" for="university">University</label><input class="f" id="university" name="university" list="unis" autocomplete="organization"><div class="err" data-for="university"></div></div>
+        <div><label class="l" for="field">Field of study / specialty</label><input class="f" id="field" name="field"><div class="err" data-for="field"></div></div>
+      </div>
+      <fieldset class="mt-5"><legend class="l">Year of study</legend><div id="g-year" class="grid sm:grid-cols-2 gap-2"></div><div class="err" data-for="year_of_study"></div></fieldset>
+      <div class="mt-8 flex justify-end"><button type="button" data-next class="h-12 px-7 rounded-lg bg-primary text-white font-semibold hover:bg-on-primary-fixed-variant transition-colors">Next</button></div>
+    </section>
+
+    <section class="step" data-step="1">
+      <h2 class="font-display font-bold text-2xl tracking-tight mb-1">Your international experience</h2>
+      <p class="text-on-surface-variant text-sm mb-6">This decides which AIESEC team looks after you.</p>
+      <fieldset><legend class="l">What type of international opportunity interests you?</legend><div id="g-interest" class="grid gap-2"></div><div class="err" data-for="interest"></div></fieldset>
+      <fieldset class="mt-6"><legend class="l">Which countries would you prefer to work or intern in? <span class="font-normal text-outline">Select all that apply</span></legend><div id="g-regions" class="grid sm:grid-cols-2 gap-2"></div><div class="err" data-for="regions"></div></fieldset>
+      <div class="mt-6"><label class="l" for="start_date">When would you be available to start?</label><input class="f" type="date" id="start_date" name="start_date"><div class="err" data-for="start_date"></div></div>
+      <fieldset class="mt-6"><legend class="l">How long would you like your internship to last?</legend><div id="g-duration" class="grid sm:grid-cols-2 gap-2"></div><div class="err" data-for="duration"></div></fieldset>
+      <fieldset class="mt-6"><legend class="l">What is your main motivation for going abroad?</legend><div id="g-motivation" class="grid gap-2"></div><div class="err" data-for="motivation"></div></fieldset>
+      <div class="mt-8 flex justify-between"><button type="button" data-back class="h-12 px-5 rounded-lg bg-surface-container text-on-surface font-semibold hover:bg-surface-container-high">Back</button><button type="button" data-next class="h-12 px-7 rounded-lg bg-primary text-white font-semibold hover:bg-on-primary-fixed-variant transition-colors">Next</button></div>
+    </section>
+
+    <section class="step" data-step="2">
+      <h2 class="font-display font-bold text-2xl tracking-tight mb-1">Your AIESEC journey</h2>
+      <p class="text-on-surface-variant text-sm mb-6">Two quick questions about what comes next.</p>
+      <fieldset><legend class="l">Would you be interested in attending a Business &amp; AI event organized by AIESEC Bardo?</legend><div id="g-event" class="grid gap-2"></div><div class="err" data-for="event_interest"></div></fieldset>
+      <fieldset class="mt-6"><legend class="l">AIESEC Bardo will soon be recruiting new members. Would you be interested in joining our team?</legend><div id="g-join" class="grid gap-2"></div><div class="err" data-for="join_interest"></div></fieldset>
+      <div class="mt-8 flex justify-between"><button type="button" data-back class="h-12 px-5 rounded-lg bg-surface-container text-on-surface font-semibold hover:bg-surface-container-high">Back</button><button type="button" data-next class="h-12 px-7 rounded-lg bg-primary text-white font-semibold hover:bg-on-primary-fixed-variant transition-colors">Next</button></div>
+    </section>
+
+    <section class="step" data-step="3">
+      <h2 class="font-display font-bold text-2xl tracking-tight mb-1">Your CV</h2>
+      <p class="text-on-surface-variant text-sm mb-6">Optional, but it lets us match you with opportunities that fit your skills. Upload a PDF, Word or text file, or paste it.</p>
+      <label class="l" for="cv_file">CV file</label>
+      <input type="file" id="cv_file" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" class="block w-full text-sm file:mr-3 file:h-11 file:px-4 file:rounded-lg file:border-0 file:bg-primary-fixed file:text-on-primary-fixed file:font-semibold file:cursor-pointer">
+      <div class="text-sm mt-2 text-on-surface-variant" id="cv_status" aria-live="polite"></div>
+      <label class="l mt-5" for="cv_text">Or paste your CV text</label>
+      <textarea class="f" id="cv_text" name="cv_text" rows="7" maxlength="20000" placeholder="Skills, experience, languages, projects"></textarea>
+      <div class="mt-8 flex justify-between"><button type="button" data-back class="h-12 px-5 rounded-lg bg-surface-container text-on-surface font-semibold hover:bg-surface-container-high">Back</button><button type="button" data-next class="h-12 px-7 rounded-lg bg-primary text-white font-semibold hover:bg-on-primary-fixed-variant transition-colors">Next</button></div>
+    </section>
+
+    <section class="step" data-step="4">
+      <h2 class="font-display font-bold text-2xl tracking-tight mb-1">Referral and final information</h2>
+      <p class="text-on-surface-variant text-sm mb-6">Last step before we send your confirmation email.</p>
+      <fieldset><legend class="l">How did you hear about us?</legend><div id="g-referral" class="grid sm:grid-cols-2 gap-2"></div><div class="err" data-for="referral"></div></fieldset>
+      <div id="w-member" class="mt-5 hidden"><label class="l" for="member_name">Name of the AIESEC member who referred you</label><input class="f" id="member_name" name="member_name" list="ams"><div class="err" data-for="member_name"></div></div>
+      <div id="w-feedback" class="hidden">
+        <fieldset class="mt-6"><legend class="l">Did you clearly understand the explanation provided by your Attraction Manager?</legend><div id="g-understood" class="grid sm:grid-cols-3 gap-2"></div><div class="err" data-for="understood"></div></fieldset>
+        <fieldset class="mt-6"><legend class="l">How would you rate your experience with your Attraction Manager so far?</legend><div id="stars" role="radiogroup" aria-label="Rating from 1 to 5 stars" class="flex"></div><div class="err" data-for="rating"></div></fieldset>
+      </div>
+      <label class="flex gap-3 mt-7 text-sm items-start cursor-pointer"><input type="checkbox" name="consent" class="mt-0.5 w-5 h-5 accent-[#005bb2] flex-none"><span>I agree that AIESEC Bardo stores my details and CV to process my application, match me with opportunities, and contact me by email and phone.</span></label>
+      <div class="err" data-for="consent"></div>
+      <div class="mt-8 flex justify-between"><button type="button" data-back class="h-12 px-5 rounded-lg bg-surface-container text-on-surface font-semibold hover:bg-surface-container-high">Back</button>
+      <button type="submit" id="submit" class="h-12 px-7 rounded-lg bg-tertiary-container text-white font-semibold hover:bg-tertiary transition-colors disabled:opacity-60">Submit</button></div>
+    </section>
+
+    <section class="step" data-step="5" aria-live="polite">
+      <div class="w-12 h-12 rounded-xl bg-primary-fixed text-primary grid place-items-center text-2xl mb-4" aria-hidden="true">✉</div>
+      <h2 class="font-display font-bold text-2xl tracking-tight mb-2">Check your inbox</h2>
+      <p class="text-on-surface-variant leading-relaxed">We sent a confirmation link to <b id="done-email" class="text-on-surface"></b>. Open it within 48 hours so a member of our team can contact you.</p>
+      <p class="text-sm mt-5 text-on-surface-variant">Your reference: <b id="done-ref" class="text-on-surface"></b></p>
+      <p class="text-sm mt-1 text-on-surface-variant">No email after a few minutes? Check spam, or submit the form again with the same address and we send a new link.</p>
+      <a href="https://pfe.book.aiesec.org.tn" target="_blank" rel="noopener" class="inline-block mt-6 h-12 leading-[48px] px-6 rounded-lg bg-primary text-white font-semibold hover:bg-on-primary-fixed-variant">Explore PFE opportunities</a>
+      <button type="button" id="again" class="hidden mt-3 ml-0 sm:ml-3 h-12 px-6 rounded-lg bg-surface-container text-on-surface font-semibold hover:bg-surface-container-high">Fill another form</button>
+    </section>
+  </form>
+  </main>
+</div>
+<datalist id="unis"><option value="ENIT"><option value="ENSI"><option value="INSAT"><option value="ESPRIT"><option value="Université de Tunis El Manar"><option value="Université de Carthage"><option value="Université de la Manouba"><option value="ISG Tunis"><option value="ESSECT"><option value="FSEG Tunis"><option value="SUP'COM"><option value="IHEC Carthage"></datalist>
+<datalist id="ams"></datalist>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const P=new URLSearchParams(location.search),AM=(P.get('am')||'').toLowerCase(),SRC=(P.get('src')||'').slice(0,40);
+const OPT={
+ year:['1st Year','2nd Year','3rd Year','4th Year','5th Year','Graduation Year / Graduate'].map(v=>[v,v]),
+ interest:[['Professional Internship','Professional internship'],['Teaching Internship','Teaching internship'],['Volunteering Internship','Volunteering internship']],
+ regions:['Europe','Asia','South America','Egypt','Other','Anywhere'].map(v=>[v,v]),
+ duration:['1–3 months','3–6 months','6–12 months','Flexible'].map(v=>[v,v]),
+ motivation:['Professional development','Gaining international work experience','Improving my language skills','Discovering new cultures','Building an international network','Personal growth and independence'].map(v=>[v,v]),
+ event:[['Yes','Yes'],['No','No'],['Maybe','Maybe']],
+ join:[['Yes',"Yes! I'd love to become a member."],['Maybe',"Maybe, I'd like to learn more."],['No','Not at the moment.']],
+ referral:['Instagram / Social Media','University Event','Friend','AIESEC Member','Other'].map(v=>[v,v]),
+ understood:[['Yes','Yes'],['Partially','Partially'],['No','No']]};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function group(id,name,list,type='radio'){$(id).innerHTML=list.map(([v,l])=>`<label class="opt ${type==='checkbox'?'cb':''}"><input type="${type}" name="${name}" value="${esc(v)}"><span>${esc(l)}</span></label>`).join('')}
+group('#g-year','year_of_study',OPT.year);group('#g-interest','interest',OPT.interest);group('#g-regions','regions',OPT.regions,'checkbox');group('#g-duration','duration',OPT.duration);group('#g-motivation','motivation',OPT.motivation);
+group('#g-event','event_interest',OPT.event);group('#g-join','join_interest',OPT.join);group('#g-referral','referral',OPT.referral);group('#g-understood','understood',OPT.understood);
+let rating=0;$('#stars').innerHTML=[1,2,3,4,5].map(n=>`<button type="button" class="star" role="radio" aria-checked="false" aria-label="${n} star${n>1?'s':''}" data-n="${n}">★</button>`).join('');
+function paintStars(){$$('.star').forEach(s=>{const on=+s.dataset.n<=rating;s.classList.toggle('on',on);s.setAttribute('aria-checked',+s.dataset.n===rating)})}
+$('#stars').onclick=e=>{const b=e.target.closest('.star');if(b){rating=+b.dataset.n;paintStars();setErr('rating')}};
+
+const form=$('#form'),NAMES=['Personal information','International experience','AIESEC journey','Your CV','Final information','Confirm by email'];let step=0,guidedAm=null;
+$('#side-steps').innerHTML=NAMES.slice(0,5).map((n,i)=>`<li class="flex items-center gap-3 ${i?'opacity-60':''}" data-s="${i}"><span class="w-7 h-7 rounded-full ${i?'border border-white/60':'bg-white text-primary'} grid place-items-center font-bold text-xs">${i+1}</span>${n}</li>`).join('');
+function show(n){step=n;$$('.step').forEach(s=>s.classList.toggle('on',+s.dataset.step===n));
+ $$('#side-steps li').forEach(li=>{const i=+li.dataset.s,b=li.firstElementChild;li.classList.toggle('opacity-60',i>n);b.className='w-7 h-7 rounded-full grid place-items-center font-bold text-xs '+(i<=n?'bg-white text-primary':'border border-white/60');b.textContent=i<n?'✓':i+1});
+ $('#mobile-step').textContent=n<5?`Step ${n+1} of 5 · ${NAMES[n]}`:'';window.scrollTo({top:0})}
+function setErr(k,m){const e=$(`[data-for=${k}]`);if(e)e.textContent=m||'';const i=form.elements[k];if(i&&i.setAttribute&&!i.length)i.setAttribute('aria-invalid',m?'true':'false')}
+const val=k=>form.elements[k].value, regions=()=>$$('input[name=regions]:checked').map(x=>x.value);
+const guidedNow=()=>!!guidedAm||['University Event','AIESEC Member'].includes(val('referral'));
+const RULES={first_name:()=>val('first_name').trim().length<2&&'Enter your first name.',last_name:()=>val('last_name').trim().length<2&&'Enter your last name.',
+ email:()=>!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('email').trim())&&'Enter a valid email address, like name@university.tn.',
+ phone:()=>!/^\+?\d{8,15}$/.test(val('phone').replace(/[^\d+]/g,''))&&'Enter a phone number with country code, like +216 20 123 456.',
+ university:()=>!val('university').trim()&&'Enter your university.',field:()=>!val('field').trim()&&'Enter your field of study.',year_of_study:()=>!val('year_of_study')&&'Select your year of study.',
+ interest:()=>!val('interest')&&'Choose the type of opportunity you want.',regions:()=>!regions().length&&'Choose at least one destination.',start_date:()=>!val('start_date')&&'Select your earliest possible start date.',
+ duration:()=>!val('duration')&&'Choose how long you want to go for.',motivation:()=>!val('motivation')&&'Choose your main motivation.',
+ event_interest:()=>!val('event_interest')&&'Tell us if you want to attend the event.',join_interest:()=>!val('join_interest')&&'Tell us if you want to join the team.',
+ referral:()=>!val('referral')&&'Tell us how you heard about AIESEC.',member_name:()=>!guidedAm&&val('referral')==='AIESEC Member'&&val('member_name').trim().length<2&&'Enter the name of the AIESEC member.',
+ understood:()=>guidedNow()&&!val('understood')&&'Tell us if the explanation was clear.',rating:()=>guidedNow()&&!rating&&'Rate your experience from 1 to 5.',consent:()=>!form.consent.checked&&'Accept the data policy to continue.'};
+const STEPS=[['first_name','last_name','email','phone','university','field','year_of_study'],['interest','regions','start_date','duration','motivation'],['event_interest','join_interest'],[],['referral','member_name','understood','rating','consent']];
+function check(keys){let ok=true,first;keys.forEach(k=>{const m=RULES[k]();setErr(k,m||'');if(m){ok=false;first=first||k}});if(first){const el=form.elements[first];if(el&&el.focus&&!el.length)el.focus();else document.querySelector(`[data-for=${first}]`)?.scrollIntoView({block:'center'})}return ok}
+$$('.f').forEach(i=>i.addEventListener('blur',()=>{const r=RULES[i.name];if(r&&i.value)setErr(i.name,r()||'')}));
+form.addEventListener('change',e=>{if(e.target.name==='regions'&&e.target.value==='Anywhere'&&e.target.checked)$$('input[name=regions]').forEach(x=>{if(x.value!=='Anywhere')x.checked=false});
+ else if(e.target.name==='regions'&&e.target.checked)$$('input[name=regions][value=Anywhere]').forEach(x=>x.checked=false);
+ if(RULES[e.target.name]&&e.target.type!=='file')setErr(e.target.name,'');if(e.target.name==='referral')sync()});
+function sync(){const r=val('referral');$('#w-member').classList.toggle('hidden',guidedAm||r!=='AIESEC Member');$('#w-feedback').classList.toggle('hidden',!guidedNow())}
+$$('[data-next]').forEach(b=>b.onclick=()=>check(STEPS[step])&&show(step+1));$$('[data-back]').forEach(b=>b.onclick=()=>show(step-1));
+const d=new Date();form.start_date.min=d.toISOString().slice(0,10);
+
+// guided mode: /apply?am=ahmed   campaign tracking: /apply?src=ig-post-3
+fetch('/api/public/config').then(r=>r.json()).then(c=>{$('#ams').innerHTML=c.ams.map(a=>`<option value="${esc(a.name)}">`).join('');
+ const am=c.ams.find(a=>a.code===AM);if(am){guidedAm=am;$('#guided').classList.remove('hidden');$('#guided').innerHTML=`You are filling this form with <b>${esc(am.name)}</b> from AIESEC Bardo.`;$('#again').classList.remove('hidden');
+  const r=form.querySelector('input[name=referral][value="University Event"]');if(r)r.checked=true;sync()}
+}).catch(()=>{});
+if(!AM&&/^(ig|insta)/i.test(SRC)){const r=form.querySelector('input[name=referral][value="Instagram / Social Media"]');if(r)r.checked=true;sync()}
+
+// CV reading happens in the browser: only the text is sent to us
+const lib=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('load'));document.head.appendChild(s)});
+async function readCv(file){
+ const n=file.name.toLowerCase();if(file.size>6e6)throw new Error('This file is larger than 6 MB.');
+ if(n.endsWith('.txt'))return file.text();
+ if(n.endsWith('.pdf')){if(!window.pdfjsLib){await lib('https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js'}
+  const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;let out='';for(let i=1;i<=Math.min(pdf.numPages,6);i++){const t=await(await pdf.getPage(i)).getTextContent();out+=t.items.map(x=>x.str).join(' ')+'\n'}return out}
+ if(n.endsWith('.docx')){if(!window.mammoth)await lib('https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js');return(await mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()})).value}
+ throw new Error('Use a PDF, Word (.docx) or text file.')}
+$('#cv_file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const st=$('#cv_status');st.textContent='Reading your CV…';
+ try{const t=(await readCv(f)).replace(/\s+\n/g,'\n').trim();if(t.length<40)throw new Error('No text found. If it is a scanned image, paste the text instead.');$('#cv_text').value=t.slice(0,20000);st.textContent=`CV read: about ${t.split(/\s+/).length} words. Check the text below.`}
+ catch(err){st.textContent=(err.message==='load'?'Could not load the file reader.':err.message)+' You can paste the text instead.'}};
+
+form.onsubmit=async e=>{e.preventDefault();if(!check(STEPS[4]))return;
+ const b=$('#submit');b.disabled=true;b.textContent='Sending…';
+ const data={};new FormData(form).forEach((v,k)=>{if(k!=='regions')data[k]=v});data.regions=regions();data.consent=form.consent.checked;data.rating=rating||null;data.am=AM;data.campaign=SRC;
+ if(!guidedNow()){data.understood='';data.rating=null}
+ try{const r=await fetch('/api/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const j=await r.json();
+  if(r.ok){$('#done-email').textContent=data.email;$('#done-ref').textContent=j.ref||'';show(5)}
+  else if(j.errors){let first=99;Object.entries(j.errors).forEach(([k,m])=>{setErr(k,m);STEPS.forEach((ks,i)=>{if(ks.includes(k)&&i<first)first=i})});show(first===99?4:first)}
+  else alert(j.error||'Something went wrong. Try again.')
+ }catch{alert('No connection. Check your network and try again.')}
+ b.disabled=false;b.textContent='Submit'};
+$('#again').onclick=()=>{form.reset();rating=0;paintStars();$('#cv_status').textContent='';$$('.err').forEach(x=>x.textContent='');if(guidedAm){const r=form.querySelector('input[name=referral][value="University Event"]');if(r)r.checked=true}sync();show(0)};
+</script></body></html>
