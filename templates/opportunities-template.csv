@@ -1,0 +1,4 @@
+title,product,country,city,duration_months,start_date,deadline,skills,description,slots,link
+EXAMPLE - delete this row: Web Developer Intern,GTe,Portugal,Lisbon,6,2027-03-01,2027-02-01,Python;JavaScript;SQL & databases;English,"Build and maintain web features with a small product team.",2,https://aiesec.org
+EXAMPLE - delete this row: English Teaching Intern,GTa,Vietnam,Hanoi,3,2027-02-15,2027-01-20,English;Teaching;Communication,"Teach English to secondary students and help organise school activities.",3,https://aiesec.org
+EXAMPLE - delete this row: Climate Awareness Volunteer,GV,Colombia,Bogota,1.5,2027-01-10,2026-12-20,Project management;Social media;Spanish,"Run awareness workshops in schools about clean energy.",5,https://aiesec.org

@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
-<script src="https://cdn.tailwindcss.com"></script><script src="/theme.js"></script>
+<link rel="stylesheet" href="/styles.css">
 <style>
  body{font-family:Inter,sans-serif}.ms{font-family:'Material Symbols Outlined';font-size:20px;line-height:1;vertical-align:middle;font-weight:400}
  .card{background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
@@ -53,6 +53,7 @@
       <a data-v="pipeline" tabindex="0"><span class="ms">groups</span><span class="flex-1">Pipeline</span><span id="nav-count" class="pill bg-secondary-container text-on-secondary-container">0</span></a>
       <a data-v="opps" tabindex="0"><span class="ms">work</span>Opportunities</a>
       <a data-v="matching" tabindex="0"><span class="ms">join_inner</span>Matching</a>
+      <a data-v="tm" tabindex="0"><span class="ms">diversity_3</span>TM Corner</a>
       <a data-v="team" tabindex="0"><span class="ms">account_tree</span>Teams</a>
       <a data-v="auto" tabindex="0"><span class="ms">bolt</span>Automations</a>
       <a data-v="mail" tabindex="0"><span class="ms">outbox</span>Email outbox</a>
@@ -81,6 +82,7 @@
   <section id="v-pipeline" class="view space-y-4"></section>
   <section id="v-opps" class="view space-y-4"></section>
   <section id="v-matching" class="view space-y-4"></section>
+  <section id="v-tm" class="view space-y-4"></section>
   <section id="v-team" class="view space-y-6"></section>
   <section id="v-auto" class="view space-y-6"></section>
   <section id="v-mail" class="view space-y-4"></section>
@@ -90,5 +92,5 @@
 <aside id="drawer" class="fixed right-0 top-0 h-full w-full max-w-lg bg-white z-[70] shadow-2xl overflow-y-auto" aria-label="Applicant details"><div id="drawer-body" class="p-6"></div></aside>
 <dialog id="dlg"><div id="dlg-body" class="p-6"></div></dialog>
 <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[120] hidden px-4 py-3 rounded-xl bg-inverse-surface text-white text-sm shadow-xl" style="background:#24323f" role="status"></div>
-<script src="/app.js"></script><script src="/app2.js"></script>
+<script src="/app.js"></script><script src="/app2.js"></script><script src="/tm.js"></script>
 </body></html>

@@ -57,11 +57,29 @@ test('status, cv, account, reassign, team', async () => {
   const am = await call('POST', '/api/team/member', { name: 'Nour Ben Ali', email: 'nour@x.tn', role: 'am' }); assert.equal(am.j.code, 'nour');
 });
 test('automations', async () => {
-  const a = (await call('GET', '/api/automations')).j; assert.equal(a.items.length, 5);
+  const a = (await call('GET', '/api/automations')).j; assert.equal(a.items.length, 6);
   for (const i of a.items) { const r = await call('POST', `/api/automations/${i.id}/run`); assert.equal(r.s, 200, i.id); }
   assert.equal((await call('GET', '/api/cron/daily', null, {})).s, 401); assert.equal((await call('GET', '/api/cron/daily')).s, 200);
 });
 test('stats are consistent', async () => {
   const s = (await call('GET', '/api/stats')).j; assert.equal(s.total, 2); assert.equal(s.funnel[0].count, 2); assert.equal(s.channels.mode[0].count, 1); assert.ok(s.supplyDemand.length >= 1); assert.ok(s.products.find(p => p.id === 'GTe').captured === 1);
   assert.ok(s.ams.some(a => a.count === 1 && a.avgRating === 5));
+});
+
+test('team import: validates rows, pauses the example team, and routes to the new members', async () => {
+  const r = await call('POST', '/api/team/import', { pause_existing: true, rows: [
+    { name: 'Amira Ben Salah', email: 'amira@x.org', role: 'product', dept_id: 'oGV', capacity: '8' },
+    { name: 'Amira Again', email: 'AMIRA@x.org', role: 'product', dept_id: 'oGV' },      // duplicate email
+    { name: 'Bad Dept', email: 'bad@x.org', role: 'product', dept_id: 'nope' },          // unknown department
+    { name: 'Mehdi Gharbi', email: 'mehdi@x.org', role: 'am' },                          // attraction manager, no department needed
+  ] });
+  assert.equal(r.s, 200, JSON.stringify(r.j)); assert.equal(r.j.added, 2); assert.equal(r.j.errors.length, 2); assert.ok(r.j.paused > 0);
+  assert.equal((await call('POST', '/api/team/import', { rows: [] })).s, 400);
+  const active = (await call('GET', '/api/team')).j.members.filter(m => m.active);
+  assert.deepEqual(active.map(m => m.email).sort(), ['amira@x.org', 'mehdi@x.org']);
+  const reg = async email => { const q = await call('POST', '/api/register', form({ email, interest: email.startsWith('gv') ? 'Volunteering Internship' : 'Professional Internship' })); assert.equal(q.s, 201, JSON.stringify(q.j));
+    const m = (await call('GET', '/api/outbox')).j.find(x => x.kind === 'verify' && x.to_addr === email); await call('GET', '/verify?token=' + m.body.match(/token=(\w+)/)[1], null, {}); return (await call('GET', '/api/eps')).j.find(e => e.email === email); };
+  const gv = await reg('gv-team-import@gmail.com'); assert.equal(gv.owner_name, 'Amira Ben Salah');
+  const gte = await reg('gte-team-import@gmail.com'); assert.equal(gte.status, 'assigned'); assert.ok(!gte.owner_name, 'no active oGTe member: applicant is still assigned, to the department');
+  const dept = (await call('GET', '/api/outbox')).j.find(x => x.kind === 'dept_assignment' && /gte-team-import/.test(x.subject + x.body)); assert.match(dept.to_addr, /^ogte@/);
 });

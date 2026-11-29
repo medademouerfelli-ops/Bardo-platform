@@ -41,9 +41,29 @@ Needs Node 22.5+. Data is a local SQLite file.
 
 4. **Before sharing the form**, open **Teams** and replace the example team with your real members and department emails (the first boot creates example people with `.example` addresses that cannot receive mail). Check each Attraction Manager's link.
 
+## Import your real data
+See `templates/README.md`. In the dashboard: **Teams → Import team** (tick "Pause all current members first" to replace the example team) and **Opportunities → Import**. Templates: `templates/team-template.csv`, `templates/opportunities-template.csv`.
+
+Next improvements: see `ROADMAP.md`.
+
 ## Automations (daily at 07:00 UTC, `vercel.json`)
 Expire unconfirmed links after 48 h · remind applicants who have not confirmed after 24 h · nudge owners who have not made contact after 24 h · alert departments when a new opportunity has matching unplaced applicants · Monday KPI digest. Run any of them by hand from **Automations**.
 
 ## Known limits
-- Pages load Tailwind, Google Fonts and Material Symbols from CDNs. It works, but for best speed on phones, pre-build the CSS with the Tailwind CLI.
+- Styling is a local file (`public/styles.css`, rebuilt with `node scripts/build-css.mjs`). Google Fonts and the Material Symbols icon font are still loaded from Google.
 - The CV match is keyword and skill based, not a language model. It is a shortlist tool; a person decides.
+
+## TM Corner and Google Calendar
+
+**TM Corner** (sidebar) has five tabs: Overview, Members (roster, onboarding checklist, status, CSV import), LC building (activities declared by the Executive Board, with invitations, optional email, attendance and outcome), Leadership (reviews on the four leadership qualities, 1 to 5) and Calendar.
+
+Declaring an activity adds it to the calendar. Marking it done with attendance feeds each member's participation rate. Bardo flags members who are at risk, under 50% participation (3+ records), unfinished onboarding after 30 days, or without a review after 60 days.
+
+### Connecting Google Calendar (two-way)
+1. Google Cloud Console: create a project, enable **Google Calendar API**.
+2. Create a **service account**, then add a **JSON key**. Download it.
+3. In Google Calendar, open the LC calendar → Settings and sharing → Share with specific people → add the `client_email` from the JSON with **Make changes to events**.
+4. Copy the **Calendar ID** (same page).
+5. Vercel → Settings → Environment Variables: `GOOGLE_SERVICE_ACCOUNT_JSON` (whole file), `GOOGLE_CALENDAR_ID`, optional `TZ_NAME` (default `Africa/Tunis`). Redeploy.
+
+Rules: changes made in Bardo are sent first, then Google's changes come back. If both changed, the later change wins. Recurring Google events are read-only in Bardo. Activity events are edited in LC building (a change made in Google is copied to the activity). Sync runs on Sync now, when the Calendar tab opens (if the last sync is over 2 minutes old), after each change, and daily at 07:00 UTC. A failed push stays pending and is retried.

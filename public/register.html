@@ -4,7 +4,7 @@
 <meta name="description" content="Start your AIESEC journey: tell us what international experience you want.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-<script src="https://cdn.tailwindcss.com"></script><script src="/theme.js"></script>
+<link rel="stylesheet" href="/styles.css">
 <style>
  body{font-family:Inter,sans-serif}
  .f{width:100%;min-height:48px;padding:0 14px;border-radius:10px;background:#edf4ff;border:2px solid transparent;font-size:16px;color:#0f1d29;transition:border-color .15s,background .15s}
@@ -24,18 +24,21 @@
  .opt input:focus-visible+span{outline:2px solid #005bb2;outline-offset:2px}
  .star{font-size:34px;line-height:1;color:#c1c6d6;cursor:pointer;background:none;border:0;padding:4px}
  .star.on{color:#f5a300}.star:focus-visible{outline:2px solid #005bb2;border-radius:6px}
+ #g-year>.opt:last-child{grid-column:1/-1}
+ .opt>span{font-size:15px}
  .step{display:none}.step.on{display:block}
  @media (prefers-reduced-motion:no-preference){.step.on{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
 </style></head>
 <body class="bg-surface text-on-surface min-h-screen">
 <div class="grid lg:grid-cols-[5fr_7fr] min-h-screen">
-  <aside class="bg-primary text-white p-6 sm:p-10 lg:p-12 flex flex-col justify-between lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
+  <aside class="bg-primary text-white px-5 py-4 sm:p-10 lg:p-12 flex flex-col justify-between lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
     <div class="flex items-center gap-3"><div class="w-10 h-10 rounded-lg bg-white text-primary grid place-items-center font-display font-extrabold text-xl">A</div><span class="font-display font-bold tracking-tight">AIESEC Bardo</span></div>
-    <div class="my-8 lg:my-10">
-      <h1 class="font-display font-extrabold text-3xl sm:text-4xl lg:text-5xl leading-[1.05] tracking-tight">Live it with AIESEC</h1>
-      <p class="mt-4 text-primary-fixed leading-relaxed max-w-md">Ready to take your university experience beyond borders? Discover international opportunities, gain professional experience and explore new cultures.</p>
+    <div class="my-4 sm:my-8 lg:my-10">
+      <h1 class="font-display font-extrabold text-2xl sm:text-4xl lg:text-5xl leading-[1.05] tracking-tight">Live it with AIESEC</h1>
+      <p class="mt-4 text-primary-fixed leading-relaxed max-w-md hidden sm:block">Ready to take your university experience beyond borders? Discover international opportunities, gain professional experience and explore new cultures.</p>
       <p class="mt-4 text-primary-fixed leading-relaxed max-w-md hidden sm:block">Your answers help us connect you with opportunities that match your profile. You can also get an account on AIESEC.org, where exchange opportunities are published.</p>
-      <a href="https://pfe.book.aiesec.org.tn" target="_blank" rel="noopener" class="inline-block mt-5 px-4 py-2.5 rounded-lg bg-white text-primary font-semibold hover:bg-primary-fixed transition-colors">Explore PFE opportunities</a>
+      <p class="sm:hidden mt-2 text-primary-fixed text-sm">Five short steps. Explore the PFE opportunities first if you like.</p>
+      <a href="https://pfe.book.aiesec.org.tn" target="_blank" rel="noopener" class="inline-block mt-3 sm:mt-5 px-3 py-2 sm:px-4 sm:py-2.5 text-sm sm:text-base rounded-lg bg-white text-primary font-semibold hover:bg-primary-fixed transition-colors">Explore PFE opportunities</a>
     </div>
     <ol class="space-y-3 text-sm hidden sm:block" id="side-steps"></ol>
   </aside>
@@ -44,7 +47,7 @@
   <form id="form" class="w-full max-w-xl mx-auto" novalidate>
     <input type="text" name="website" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true">
     <div id="guided" class="hidden mb-6 p-4 rounded-xl bg-primary-fixed text-on-primary-fixed text-sm"></div>
-    <div class="sm:hidden text-sm font-semibold text-secondary mb-4" id="mobile-step"></div>
+    <div class="sm:hidden mb-5" id="mobile-progress"><div class="flex gap-1.5" id="mp-bars"></div><div class="text-sm font-semibold text-secondary mt-2" id="mobile-step"></div></div>
 
     <section class="step on" data-step="0">
       <h2 class="font-display font-bold text-2xl tracking-tight mb-1">Personal information</h2>
@@ -57,8 +60,8 @@
         <div><label class="l" for="university">University</label><input class="f" id="university" name="university" list="unis" autocomplete="organization"><div class="err" data-for="university"></div></div>
         <div><label class="l" for="field">Field of study / specialty</label><input class="f" id="field" name="field"><div class="err" data-for="field"></div></div>
       </div>
-      <fieldset class="mt-5"><legend class="l">Year of study</legend><div id="g-year" class="grid sm:grid-cols-2 gap-2"></div><div class="err" data-for="year_of_study"></div></fieldset>
-      <div class="mt-8 flex justify-end"><button type="button" data-next class="h-12 px-7 rounded-lg bg-primary text-white font-semibold hover:bg-on-primary-fixed-variant transition-colors">Next</button></div>
+      <fieldset class="mt-5"><legend class="l">Year of study</legend><div id="g-year" class="grid grid-cols-2 gap-2"></div><div class="err" data-for="year_of_study"></div></fieldset>
+      <div class="mt-8 flex justify-end"><button type="button" data-next class="flex-1 sm:flex-none h-12 px-7 rounded-lg bg-primary text-white font-semibold hover:bg-on-primary-fixed-variant transition-colors">Next</button></div>
     </section>
 
     <section class="step" data-step="1">
@@ -67,9 +70,9 @@
       <fieldset><legend class="l">What type of international opportunity interests you?</legend><div id="g-interest" class="grid gap-2"></div><div class="err" data-for="interest"></div></fieldset>
       <fieldset class="mt-6"><legend class="l">Which countries would you prefer to work or intern in? <span class="font-normal text-outline">Select all that apply</span></legend><div id="g-regions" class="grid sm:grid-cols-2 gap-2"></div><div class="err" data-for="regions"></div></fieldset>
       <div class="mt-6"><label class="l" for="start_date">When would you be available to start?</label><input class="f" type="date" id="start_date" name="start_date"><div class="err" data-for="start_date"></div></div>
-      <fieldset class="mt-6"><legend class="l">How long would you like your internship to last?</legend><div id="g-duration" class="grid sm:grid-cols-2 gap-2"></div><div class="err" data-for="duration"></div></fieldset>
+      <fieldset class="mt-6"><legend class="l">How long would you like your internship to last?</legend><div id="g-duration" class="grid grid-cols-2 gap-2"></div><div class="err" data-for="duration"></div></fieldset>
       <fieldset class="mt-6"><legend class="l">What is your main motivation for going abroad?</legend><div id="g-motivation" class="grid gap-2"></div><div class="err" data-for="motivation"></div></fieldset>
-      <div class="mt-8 flex justify-between"><button type="button" data-back class="h-12 px-5 rounded-lg bg-surface-container text-on-surface font-semibold hover:bg-surface-container-high">Back</button><button type="button" data-next class="h-12 px-7 rounded-lg bg-primary text-white font-semibold hover:bg-on-primary-fixed-variant transition-colors">Next</button></div>
+      <div class="mt-8 flex justify-between gap-3"><button type="button" data-back class="h-12 px-5 rounded-lg bg-surface-container text-on-surface font-semibold hover:bg-surface-container-high">Back</button><button type="button" data-next class="flex-1 sm:flex-none h-12 px-7 rounded-lg bg-primary text-white font-semibold hover:bg-on-primary-fixed-variant transition-colors">Next</button></div>
     </section>
 
     <section class="step" data-step="2">
@@ -77,7 +80,7 @@
       <p class="text-on-surface-variant text-sm mb-6">Two quick questions about what comes next.</p>
       <fieldset><legend class="l">Would you be interested in attending a Business &amp; AI event organized by AIESEC Bardo?</legend><div id="g-event" class="grid gap-2"></div><div class="err" data-for="event_interest"></div></fieldset>
       <fieldset class="mt-6"><legend class="l">AIESEC Bardo will soon be recruiting new members. Would you be interested in joining our team?</legend><div id="g-join" class="grid gap-2"></div><div class="err" data-for="join_interest"></div></fieldset>
-      <div class="mt-8 flex justify-between"><button type="button" data-back class="h-12 px-5 rounded-lg bg-surface-container text-on-surface font-semibold hover:bg-surface-container-high">Back</button><button type="button" data-next class="h-12 px-7 rounded-lg bg-primary text-white font-semibold hover:bg-on-primary-fixed-variant transition-colors">Next</button></div>
+      <div class="mt-8 flex justify-between gap-3"><button type="button" data-back class="h-12 px-5 rounded-lg bg-surface-container text-on-surface font-semibold hover:bg-surface-container-high">Back</button><button type="button" data-next class="flex-1 sm:flex-none h-12 px-7 rounded-lg bg-primary text-white font-semibold hover:bg-on-primary-fixed-variant transition-colors">Next</button></div>
     </section>
 
     <section class="step" data-step="3">
@@ -88,7 +91,7 @@
       <div class="text-sm mt-2 text-on-surface-variant" id="cv_status" aria-live="polite"></div>
       <label class="l mt-5" for="cv_text">Or paste your CV text</label>
       <textarea class="f" id="cv_text" name="cv_text" rows="7" maxlength="20000" placeholder="Skills, experience, languages, projects"></textarea>
-      <div class="mt-8 flex justify-between"><button type="button" data-back class="h-12 px-5 rounded-lg bg-surface-container text-on-surface font-semibold hover:bg-surface-container-high">Back</button><button type="button" data-next class="h-12 px-7 rounded-lg bg-primary text-white font-semibold hover:bg-on-primary-fixed-variant transition-colors">Next</button></div>
+      <div class="mt-8 flex justify-between gap-3"><button type="button" data-back class="h-12 px-5 rounded-lg bg-surface-container text-on-surface font-semibold hover:bg-surface-container-high">Back</button><button type="button" data-next class="flex-1 sm:flex-none h-12 px-7 rounded-lg bg-primary text-white font-semibold hover:bg-on-primary-fixed-variant transition-colors">Next</button></div>
     </section>
 
     <section class="step" data-step="4">
@@ -102,8 +105,8 @@
       </div>
       <label class="flex gap-3 mt-7 text-sm items-start cursor-pointer"><input type="checkbox" name="consent" class="mt-0.5 w-5 h-5 accent-[#005bb2] flex-none"><span>I agree that AIESEC Bardo stores my details and CV to process my application, match me with opportunities, and contact me by email and phone.</span></label>
       <div class="err" data-for="consent"></div>
-      <div class="mt-8 flex justify-between"><button type="button" data-back class="h-12 px-5 rounded-lg bg-surface-container text-on-surface font-semibold hover:bg-surface-container-high">Back</button>
-      <button type="submit" id="submit" class="h-12 px-7 rounded-lg bg-tertiary-container text-white font-semibold hover:bg-tertiary transition-colors disabled:opacity-60">Submit</button></div>
+      <div class="mt-8 flex justify-between gap-3"><button type="button" data-back class="h-12 px-5 rounded-lg bg-surface-container text-on-surface font-semibold hover:bg-surface-container-high">Back</button>
+      <button type="submit" id="submit" class="flex-1 sm:flex-none h-12 px-7 rounded-lg bg-tertiary-container text-white font-semibold hover:bg-tertiary transition-colors disabled:opacity-60">Submit</button></div>
     </section>
 
     <section class="step" data-step="5" aria-live="polite">
@@ -145,7 +148,9 @@ const form=$('#form'),NAMES=['Personal information','International experience','
 $('#side-steps').innerHTML=NAMES.slice(0,5).map((n,i)=>`<li class="flex items-center gap-3 ${i?'opacity-60':''}" data-s="${i}"><span class="w-7 h-7 rounded-full ${i?'border border-white/60':'bg-white text-primary'} grid place-items-center font-bold text-xs">${i+1}</span>${n}</li>`).join('');
 function show(n){step=n;$$('.step').forEach(s=>s.classList.toggle('on',+s.dataset.step===n));
  $$('#side-steps li').forEach(li=>{const i=+li.dataset.s,b=li.firstElementChild;li.classList.toggle('opacity-60',i>n);b.className='w-7 h-7 rounded-full grid place-items-center font-bold text-xs '+(i<=n?'bg-white text-primary':'border border-white/60');b.textContent=i<n?'✓':i+1});
- $('#mobile-step').textContent=n<5?`Step ${n+1} of 5 · ${NAMES[n]}`:'';window.scrollTo({top:0})}
+ paint(n);window.scrollTo({top:0})}
+function paint(n){$('#mobile-progress').classList.toggle('hidden',n>=5);$('#mobile-step').textContent=n<5?`Step ${n+1} of 5 · ${NAMES[n]}`:'';$('#mp-bars').innerHTML=[0,1,2,3,4].map(i=>`<span class="h-1.5 flex-1 rounded-full ${i<=n?'bg-primary':'bg-surface-container-high'}"></span>`).join('')}
+paint(0);
 function setErr(k,m){const e=$(`[data-for=${k}]`);if(e)e.textContent=m||'';const i=form.elements[k];if(i&&i.setAttribute&&!i.length)i.setAttribute('aria-invalid',m?'true':'false')}
 const val=k=>form.elements[k].value, regions=()=>$$('input[name=regions]:checked').map(x=>x.value);
 const guidedNow=()=>!!guidedAm||['University Event','AIESEC Member'].includes(val('referral'));

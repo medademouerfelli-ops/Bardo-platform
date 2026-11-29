@@ -5,7 +5,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const store = { get: k => { try { return sessionStorage.getItem(k) } catch { return null } }, set: (k, v) => { try { sessionStorage.setItem(k, v) } catch {} } };
 let KEY = store.get('bardo_key') || '', S = null, EPS = [], OPPS = [], TEAM = { departments: [], members: [] }, cur = 'dash';
 const V = {}, A = {};
-const NAV = [['dash', 'Dashboard', 'dashboard'], ['attraction', 'Attraction', 'campaign'], ['pipeline', 'Pipeline', 'groups'], ['opps', 'Opportunities', 'work'], ['matching', 'Matching', 'join_inner'], ['team', 'Teams', 'account_tree'], ['auto', 'Automations', 'bolt'], ['mail', 'Email outbox', 'outbox']];
+const NAV = [['dash', 'Dashboard', 'dashboard'], ['attraction', 'Attraction', 'campaign'], ['pipeline', 'Pipeline', 'groups'], ['opps', 'Opportunities', 'work'], ['matching', 'Matching', 'join_inner'], ['tm', 'TM Corner', 'diversity_3'], ['team', 'Teams', 'account_tree'], ['auto', 'Automations', 'bolt'], ['mail', 'Email outbox', 'outbox']];
 const LABEL = { pending_email: 'Awaiting email', assigned: 'Assigned', contacted: 'Contacted', applied: 'Applied', interview: 'Interview', matched: 'Matched', approved: 'Approved', realized: 'Realized', rejected: 'Rejected', expired: 'Link expired' };
 const TONE = { pending_email: 'bg-amber-100 text-amber-900', assigned: 'bg-primary-fixed text-on-primary-fixed', contacted: 'bg-sky-100 text-sky-900', applied: 'bg-indigo-100 text-indigo-900', interview: 'bg-violet-100 text-violet-900', matched: 'bg-purple-100 text-purple-900', approved: 'bg-emerald-100 text-emerald-900', realized: 'bg-emerald-600 text-white', rejected: 'bg-red-100 text-red-900', expired: 'bg-gray-200 text-gray-700' };
 const PRODUCT = { GV: 'Volunteer', GTa: 'Teacher', GTe: 'Professional' };
@@ -35,7 +35,7 @@ async function load(quiet) {
 }
 $('#gate-form').onsubmit = e => { e.preventDefault(); KEY = $('#key').value; store.set('bardo_key', KEY); load() };
 $('#refresh').onclick = () => load();
-setInterval(() => { if (KEY && !document.hidden && !$('#drawer').classList.contains('on') && !$('#dlg').open && !['matching'].includes(cur)) load(true) }, 45000);
+setInterval(() => { if (KEY && !document.hidden && !$('#drawer').classList.contains('on') && !$('#dlg').open && !['matching', 'tm'].includes(cur)) load(true) }, 45000);
 $('#mnav').innerHTML = NAV.map(([v, n]) => `<button data-act="go" data-v="${v}" class="btn s sm shrink-0">${n}</button>`).join('');
 $$('#nav a').forEach(a => { a.onclick = () => go(a.dataset.v); a.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(a.dataset.v) } } });
 function go(v) { cur = v; $$('#nav a').forEach(x => x.classList.toggle('on', x.dataset.v === v)); $$('.view').forEach(x => x.classList.toggle('on', x.id === 'v-' + v)); if (S) render(); window.scrollTo({ top: 0 }) }
@@ -56,8 +56,19 @@ V.dash = () => {
   const s = S, k = s.kpis, st = s.status, active = ['assigned', 'contacted', 'applied', 'interview', 'matched', 'approved'].reduce((a, x) => a + (st[x] || 0), 0);
   const wk = k.prevWeek ? `${k.lastWeek >= k.prevWeek ? '+' : ''}${Math.round((k.lastWeek - k.prevWeek) / k.prevWeek * 100)}% vs previous week` : 'first week of data';
   const tone = { bad: 'border-l-tertiary-container bg-tertiary-fixed/50', warn: 'border-l-amber-500 bg-amber-50', good: 'border-l-emerald-600 bg-emerald-50', info: 'border-l-primary bg-surface-container-low' };
-  const dec = s.decisions.map(d => `<div class="rounded-xl border-l-4 ${tone[d.tone]} p-4"><div class="font-semibold text-sm">${esc(d.title)}</div><div class="text-xs text-on-surface-variant mt-1">${esc(d.why)}</div><button data-act="go" data-v="${d.view}" class="mt-2 text-xs font-bold text-primary hover:underline">Open</button></div>`).join('');
-  const alr = s.alerts.map(a => `<div class="rounded-xl border-l-4 ${tone[a.level === 'bad' ? 'bad' : a.level === 'warn' ? 'warn' : 'info']} p-4"><div class="font-semibold text-sm">${esc(a.title)}</div><div class="text-xs text-on-surface-variant mt-1">${esc(a.action)}</div>${a.filter ? `<button data-act="alert" data-f="${a.filter}" class="mt-2 text-xs font-bold text-primary hover:underline">Show these applicants</button>` : a.view ? `<button data-act="go" data-v="${a.view}" class="mt-2 text-xs font-bold text-primary hover:underline">Open</button>` : ''}</div>`).join('');
+  // One list of things to do, most urgent first. Alerts (something is stuck) and decisions (something to plan) share it.
+  const RANK = { bad: 0, warn: 1, info: 2, good: 3 };
+  const GO = { opps: 'Go to Opportunities', matching: 'Open Matching', pipeline: 'View in Pipeline', attraction: 'See Attraction' };
+  const link = (attrs, label) => `<button ${attrs} class="mt-3 self-start text-xs font-bold text-primary hover:underline">${esc(label)}</button>`;
+  const card = (tn, title, why, btn) => `<div class="rounded-xl border-l-4 ${tone[tn]} p-4 flex flex-col"><div class="font-semibold text-sm">${esc(title)}</div><div class="text-xs text-on-surface-variant mt-1 flex-1">${esc(why)}</div>${btn}</div>`;
+  const items = [
+    ...s.alerts.map(a => { const tn = a.level === 'bad' ? 'bad' : a.level === 'warn' ? 'warn' : 'info'; return { r: RANK[tn], html: card(tn, a.title, a.action, a.filter ? link(`data-act="alert" data-f="${a.filter}"`, 'Show these applicants') : a.view ? link(`data-act="go" data-v="${a.view}"`, GO[a.view] || 'Open') : '') }; }),
+    ...s.decisions.map(d => ({ r: RANK[d.tone] ?? 2, html: card(d.tone, d.title, d.why, link(`data-act="go" data-v="${d.view}"`, GO[d.view] || 'Open')) })),
+  ].sort((x, y) => x.r - y.r);
+  const SHOW = 4, grid = 'grid gap-3 md:grid-cols-2 xl:grid-cols-4';
+  const todo = items.length
+    ? `<div><div class="flex flex-wrap items-baseline justify-between gap-x-4 mb-2"><h2 class="font-display font-bold text-lg">Do next</h2><span class="text-xs text-outline">${items.length} suggestion${items.length === 1 ? '' : 's'}, most urgent first</span></div><div class="${grid}">${items.slice(0, SHOW).map(x => x.html).join('')}</div>${items.length > SHOW ? `<details class="mt-3"><summary class="text-sm font-bold text-primary cursor-pointer w-fit">Show ${items.length - SHOW} more</summary><div class="${grid} mt-3">${items.slice(SHOW).map(x => x.html).join('')}</div></details>` : ''}</div>`
+    : '<div class="rounded-xl bg-emerald-50 border-l-4 border-l-emerald-600 p-4 text-sm font-semibold">Nothing is stuck. Every applicant is moving.</div>';
   const f = s.funnel, mx = Math.max(1, f[0].count), drops = f.map((x, i) => i ? f[i - 1].count - x.count : 0), worst = Math.max(...drops);
   const funnel = f.map((x, i) => { const w = drops[i] > 0 && drops[i] === worst; return `<div><div class="flex justify-between text-sm mb-1"><span class="font-semibold">${x.stage}</span><span><b>${x.count}</b>${drops[i] > 0 ? ` <span class="${w ? 'text-tertiary-container font-bold' : 'text-outline'} text-xs ml-1">−${drops[i]}${w ? ' biggest drop' : ''}</span>` : ''}</span></div><div class="h-3 rounded-full bg-surface-container-high overflow-hidden"><div class="h-3 rounded-full ${w ? 'bg-tertiary-container' : 'bg-primary'}" style="width:${x.count ? Math.max(3, x.count / mx * 100) : 0}%"></div></div></div>` }).join('');
   const d = s.daily, m = Math.max(3, ...d.map(x => x.guided + x.online)), W = 520, Hh = 150, bw = W / d.length;
@@ -67,8 +78,7 @@ V.dash = () => {
   const sm = s.startMonths, sx = Math.max(2, ...sm.flatMap(x => [x.demand, x.supply])), mw = 520 / sm.length;
   const mchart = `<svg viewBox="0 0 520 150" class="w-full" role="img" aria-label="Applicants who want to start each month versus opportunity slots starting that month">${sm.map((x, i) => { const a = x.demand / sx * 100, b = x.supply / sx * 100; return `<g><title>${x.month}: ${x.demand} applicants available, ${x.supply} slots start</title><rect x="${i * mw + 6}" y="${110 - a}" width="${mw / 2 - 7}" height="${a}" fill="#d34029" rx="2"/><rect x="${i * mw + mw / 2}" y="${110 - b}" width="${mw / 2 - 7}" height="${b}" fill="#005bb2" rx="2"/><text x="${i * mw + mw / 2}" y="130" font-size="11" fill="#717785" text-anchor="middle">${new Date(x.month + '-02').toLocaleDateString([], { month: 'short' })}</text></g>` }).join('')}</svg>`;
   $('#v-dash').innerHTML = `${head('What needs a decision today', s.total ? `${s.total} applicants captured. ${active} are being worked on and ${k.realized} are realized.` : 'No applicants yet. Share the /apply link to start.')}
-  ${dec ? `<div><h2 class="font-display font-bold text-lg mb-2">Recommended decisions</h2><div class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">${dec}</div></div>` : ''}
-  ${alr ? `<div class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">${alr}</div>` : (!dec ? '<div class="rounded-xl bg-emerald-50 border-l-4 border-l-emerald-600 p-4 text-sm font-semibold">Nothing is stuck. Every applicant is moving.</div>' : '')}
+  ${todo}
   <div class="grid gap-4 grid-cols-2 xl:grid-cols-4">${kpi('New this week', k.lastWeek, wk, 'bg-primary')}${kpi('Email confirmed', pct(k.verifyRate), k.hoursToVerify != null ? `Typical wait ${num(k.hoursToVerify)} h` : 'No confirmations yet', 'bg-tertiary-container')}${kpi('Open opportunities', k.openOpps, `${k.openSlots} open slots`, 'bg-secondary')}${kpi('Realized', k.realized, s.total ? pct(k.realized / s.total) + ' of captured' : '—', 'bg-emerald-600')}</div>
   <div class="grid xl:grid-cols-12 gap-6 items-start">
     <div class="card p-6 xl:col-span-7"><h2 class="font-display font-bold text-lg">Where applicants drop off</h2><p class="text-sm text-on-surface-variant mb-5">Each bar is everyone who reached that stage or went further. The red bar is your biggest loss.</p><div class="space-y-3">${funnel}</div></div>
