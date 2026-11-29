@@ -4,8 +4,8 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const store = { get: k => { try { return sessionStorage.getItem(k) } catch { return null } }, set: (k, v) => { try { sessionStorage.setItem(k, v) } catch {} } };
 let KEY = store.get('bardo_key') || '', S = null, EPS = [], OPPS = [], TEAM = { departments: [], members: [] }, cur = 'dash';
-const V = {}, A = {};
-const NAV = [['dash', 'Dashboard', 'dashboard'], ['attraction', 'Attraction', 'campaign'], ['pipeline', 'Pipeline', 'groups'], ['opps', 'Opportunities', 'work'], ['matching', 'Matching', 'join_inner'], ['tm', 'TM Corner', 'diversity_3'], ['team', 'Teams', 'account_tree'], ['auto', 'Automations', 'bolt'], ['mail', 'Email outbox', 'outbox']];
+const V = {}, A = {}, SEL = new Set();
+const NAV = [['dash', 'Dashboard', 'dashboard'], ['attraction', 'Attraction', 'campaign'], ['pipeline', 'Pipeline', 'groups'], ['opps', 'Opportunities', 'work'], ['matching', 'Matching', 'join_inner'], ['tm', 'TM Corner', 'diversity_3'], ['links', 'Links', 'link'], ['team', 'Teams', 'account_tree'], ['auto', 'Automations', 'bolt'], ['mail', 'Email outbox', 'outbox']];
 const LABEL = { pending_email: 'Awaiting email', assigned: 'Assigned', contacted: 'Contacted', applied: 'Applied', interview: 'Interview', matched: 'Matched', approved: 'Approved', realized: 'Realized', rejected: 'Rejected', expired: 'Link expired' };
 const TONE = { pending_email: 'bg-amber-100 text-amber-900', assigned: 'bg-primary-fixed text-on-primary-fixed', contacted: 'bg-sky-100 text-sky-900', applied: 'bg-indigo-100 text-indigo-900', interview: 'bg-violet-100 text-violet-900', matched: 'bg-purple-100 text-purple-900', approved: 'bg-emerald-100 text-emerald-900', realized: 'bg-emerald-600 text-white', rejected: 'bg-red-100 text-red-900', expired: 'bg-gray-200 text-gray-700' };
 const PRODUCT = { GV: 'Volunteer', GTa: 'Teacher', GTe: 'Professional' };
@@ -29,19 +29,29 @@ const fail = e => { if (e.auth) return; toast(e.message || 'Something went wrong
 async function load(quiet) {
   try {
     [S, EPS, OPPS, TEAM] = await Promise.all([api('/api/stats'), api('/api/eps'), api('/api/opps'), api('/api/team')]);
-    $('#gate').style.display = 'none'; $('#nav-count').textContent = S.total; $('#updated').textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    $('#gate').style.display = 'none'; $$('.navcount').forEach(x => x.textContent = S.total); $('#updated').textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     render();
   } catch (e) { if (e.auth) { $('#gate').style.display = 'grid'; $('#gate-err').textContent = KEY ? 'That key is not correct. Check it and try again.' : ''; } else if (!quiet) { $('#gate').style.display = 'none'; toast(e.message) } }
 }
 $('#gate-form').onsubmit = e => { e.preventDefault(); KEY = $('#key').value; store.set('bardo_key', KEY); load() };
 $('#refresh').onclick = () => load();
 setInterval(() => { if (KEY && !document.hidden && !$('#drawer').classList.contains('on') && !$('#dlg').open && !['matching', 'tm'].includes(cur)) load(true) }, 45000);
-$('#mnav').innerHTML = NAV.map(([v, n]) => `<button data-act="go" data-v="${v}" class="btn s sm shrink-0">${n}</button>`).join('');
-$$('#nav a').forEach(a => { a.onclick = () => go(a.dataset.v); a.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(a.dataset.v) } } });
-function go(v) { cur = v; $$('#nav a').forEach(x => x.classList.toggle('on', x.dataset.v === v)); $$('.view').forEach(x => x.classList.toggle('on', x.id === 'v-' + v)); if (S) render(); window.scrollTo({ top: 0 }) }
+const navHtml = ([v, n, ic]) => `<a data-v="${v}" tabindex="0"${v === cur ? ' class="on"' : ''}><span class="ms">${ic}</span>${v === 'pipeline' ? `<span class="flex-1">${n}</span><span class="navcount pill bg-secondary-container text-on-secondary-container">0</span>` : n}</a>`;
+$('#nav').innerHTML = NAV.map(navHtml).join(''); $('#mnav').innerHTML = NAV.map(navHtml).join('');
+const menu = open => { $('#mmenu').classList.toggle('on', open); $('#mscrim').classList.toggle('hidden', !open); $('#mmenu').setAttribute('aria-hidden', String(!open)); $('#menubtn').setAttribute('aria-expanded', String(open)); document.body.style.overflow = open ? 'hidden' : ''; if (open) { const f = $('#mnav a'); f && f.focus() } };
+$('#menubtn').onclick = () => menu(true); $('#mscrim').onclick = () => menu(false); A.closemenu = () => menu(false);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#mmenu').classList.contains('on')) { menu(false); $('#menubtn').focus() } });
+$$('#nav a, #mnav a').forEach(a => { a.onclick = () => { go(a.dataset.v); menu(false) }; a.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(a.dataset.v) } } });
+const TAB = [['dash', 'Home', 'dashboard'], ['pipeline', 'Pipeline', 'groups'], ['opps', 'Opps', 'work'], ['tm', 'TM Corner', 'diversity_3']];
+$('#tabbar').innerHTML = TAB.map(([v, n, ic]) => `<button data-act="go" data-v="${v}"${v === cur ? ' class="on"' : ''} aria-label="${n}"><span class="ms">${ic}</span>${n}</button>`).join('') + '<button data-act="openmenu" aria-label="More sections"><span class="ms">menu</span>More</button>';
+A.openmenu = () => menu(true);
+// Label each table cell with its column header so rows can show as cards on phones.
+function labelTables() { $$('main table').forEach(t => { const hs = [...t.querySelectorAll('thead th')].map(h => h.textContent.trim()); t.querySelectorAll('tbody tr').forEach(tr => { let named = false; [...tr.children].forEach((td, i) => { if (td.hasAttribute('colspan') || td.dataset.label !== undefined) return; const l = hs[i] || ''; td.dataset.label = l; if (!named && l) { td.classList.add('nm'); named = true; } }); }); }); }
+let lblT; new MutationObserver(() => { cancelAnimationFrame(lblT); lblT = requestAnimationFrame(labelTables); }).observe(document.querySelector('main'), { childList: true, subtree: true });
+function go(v) { cur = v; $$('#tabbar [data-v]').forEach(x => x.classList.toggle('on', x.dataset.v === v)); $$('#nav a, #mnav a').forEach(x => x.classList.toggle('on', x.dataset.v === v)); $$('.view').forEach(x => x.classList.toggle('on', x.id === 'v-' + v)); if (S) render(); window.scrollTo({ top: 0 }) }
 function render() { try { V[cur]() } catch (e) { console.error(e); toast('Could not draw this page') } }
-document.addEventListener('click', e => { const a = e.target.closest('[data-act]'); if (a && A[a.dataset.act]) { e.preventDefault(); Promise.resolve(A[a.dataset.act](a, e)).catch(fail) } });
-A.go = a => go(a.dataset.v);
+document.addEventListener('click', e => { const a = e.target.closest('[data-act]'); if (a && A[a.dataset.act]) { if (!a.hasAttribute('data-pass')) e.preventDefault(); Promise.resolve(A[a.dataset.act](a, e)).catch(fail) } });
+A.go = a => { go(a.dataset.v); menu(false) };
 $('#scrim').onclick = () => closeEp(); document.addEventListener('keydown', e => { if (e.key === 'Escape') closeEp() });
 
 // ---------- shared pieces ----------
@@ -90,7 +100,7 @@ V.dash = () => {
   </div>
   <div class="card p-6"><h2 class="font-display font-bold text-lg">When applicants can leave, against when slots start</h2><p class="text-sm text-on-surface-variant mb-2">Plan your opportunity sourcing around the months where red is higher than blue.</p>${legend([['#d34029', 'Applicants available'], ['#005bb2', 'Slots starting']])}${mchart}</div>`;
 };
-A.alert = a => { const f = a.dataset.f; PF = { status: '', product: '', lead: '', mode: '' }; if (f === 'nocv') PF.lead = 'nocv'; else PF.status = f; go('pipeline') };
+A.alert = a => { const f = a.dataset.f; PF = { status: '', product: '', lead: '', mode: '' }; if (f === 'nocv' || f === 'nomgr') PF.lead = f; else PF.status = f; go('pipeline') };
 
 // ---------- attraction ----------
 V.attraction = () => {
@@ -119,30 +129,42 @@ A.lead = a => { PF = { status: '', product: '', lead: a.dataset.l, mode: '' }; g
 
 // ---------- pipeline ----------
 let PF = { status: '', product: '', lead: '', mode: '' };
-const LEADS = { '': 'All applicants', join: 'Wants to join the team', event: 'Wants the event', nocv: 'No CV yet', noaccount: 'No AIESEC.org account' };
+const LEADS = { '': 'All applicants', join: 'Wants to join the team', event: 'Wants the event', nocv: 'No CV yet', noaccount: 'No AIESEC.org account', nomgr: 'No manager yet' };
 function filtered() {
   const q = $('#search').value.trim().toLowerCase();
   return EPS.filter(e => (!PF.status || e.status === PF.status) && (!PF.product || e.product === PF.product) && (!PF.mode || e.capture_mode === PF.mode) &&
-    (!PF.lead || (PF.lead === 'join' && e.join_interest === 'Yes') || (PF.lead === 'event' && e.event_interest === 'Yes') || (PF.lead === 'nocv' && !e.cv_len && !['pending_email', 'expired', 'rejected'].includes(e.status)) || (PF.lead === 'noaccount' && !e.aiesec_account && e.verified_at)) &&
+    (!PF.lead || (PF.lead === 'join' && e.join_interest === 'Yes') || (PF.lead === 'event' && e.event_interest === 'Yes') || (PF.lead === 'nocv' && !e.cv_len && !['pending_email', 'expired', 'rejected'].includes(e.status)) || (PF.lead === 'noaccount' && !e.aiesec_account && e.verified_at) || (PF.lead === 'nomgr' && !e.member_id && ['assigned', 'contacted', 'applied', 'interview'].includes(e.status))) &&
     (!q || [e.first_name, e.last_name, e.email, e.ref, e.university, e.field, e.am_name, e.campaign].join(' ').toLowerCase().includes(q)));
 }
 const sel = (id, opts, val) => `<select id="${id}" class="btn s" style="padding:0 8px">${opts.map(([v, l]) => `<option value="${esc(v)}" ${v === val ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
 V.pipeline = () => {
   const r = filtered();
   $('#v-pipeline').innerHTML = `${head('Pipeline', `Showing ${r.length} of ${EPS.length}`, `<div class="flex gap-2 flex-wrap">${sel('f-status', [['', 'All statuses'], ...Object.entries(LABEL).map(([k, v]) => [k, `${v} (${S.status[k] || 0})`])], PF.status)}${sel('f-product', [['', 'All products'], ...Object.entries(PRODUCT).map(([k, v]) => [k, k + ' · ' + v])], PF.product)}${sel('f-mode', [['', 'Any source'], ['guided', 'Guided'], ['online', 'Online']], PF.mode)}${sel('f-lead', Object.entries(LEADS), PF.lead)}<button class="btn p" data-act="export"><span class="ms">file_download</span>Export CSV</button></div>`)}
-  <div class="card overflow-hidden"><div class="overflow-x-auto"><table class="w-full"><thead><tr><th>Applicant</th><th>Wants</th><th>Source</th><th>Status</th><th>Owner</th><th>CV</th><th>Waiting</th></tr></thead><tbody>${r.slice(0, 300).map(e => { const late = e.status === 'assigned' && Date.now() - e.assigned_at > 864e5;
-    return `<tr class="click" data-act="open" data-id="${e.id}" tabindex="0"><td><div class="font-semibold">${esc(e.first_name)} ${esc(e.last_name)}</div><div class="text-xs text-on-surface-variant">${esc(e.university)} · ${esc(e.email)}${e.email_check === 'domain_unverified' ? ' ' + pill('unchecked', 'bg-amber-100 text-amber-900') : ''}</div></td>
+  <div class="card overflow-hidden"><div class="overflow-x-auto"><table class="w-full"><thead><tr><th style="width:36px"><input type="checkbox" id="pk-all" class="w-4 h-4 accent-[#005bb2]" aria-label="Select all shown"></th><th>Applicant</th><th>Wants</th><th>Source</th><th>Status</th><th>Manager</th><th>CV</th><th>Waiting</th></tr></thead><tbody>${r.slice(0, 300).map(e => { const late = e.status === 'assigned' && Date.now() - e.assigned_at > 864e5;
+    return `<tr class="click" data-act="open" data-id="${e.id}" tabindex="0"><td data-act="noop" data-pass><input type="checkbox" class="pk w-4 h-4 accent-[#005bb2]" value="${e.id}" ${SEL.has(e.id) ? 'checked' : ''} aria-label="Select ${esc(e.first_name)} ${esc(e.last_name)}"></td><td><div class="font-semibold">${esc(e.first_name)} ${esc(e.last_name)}</div><div class="text-xs text-on-surface-variant">${esc(e.university)} · ${esc(e.email)}${e.email_check === 'domain_unverified' ? ' ' + pill('unchecked', 'bg-amber-100 text-amber-900') : ''}</div></td>
     <td><div class="font-semibold text-xs">${PRODUCT[e.product]}</div><div class="text-xs text-secondary">${esc((e.regions || '').split(',').join(', '))} · ${esc(e.duration)}</div></td>
     <td class="text-xs">${e.capture_mode === 'guided' ? `<b>Guided</b> · ${esc(e.am_name || '')}` : 'Online'}${e.campaign ? `<div class="text-outline">${esc(e.campaign)}</div>` : ''}</td>
     <td>${stPill(e.status)}</td><td class="text-xs">${e.owner_name ? esc(e.owner_name) + ' <span class="text-outline">' + e.dept_id + '</span>' : '<span class="text-outline">Not assigned</span>'}</td>
     <td class="text-xs">${e.cv_len ? '<span class="material-symbols-outlined ms text-emerald-600" title="CV on file">check_circle</span>' : '<span class="text-outline">None</span>'}</td>
     <td class="text-xs ${late ? 'text-tertiary-container font-bold' : 'text-on-surface-variant'}">${ago(e.status === 'pending_email' ? e.created_at : e.status === 'assigned' ? e.assigned_at : e.updated_at)}</td></tr>` }).join('')}</tbody></table></div>
   ${r.length ? '' : '<div class="p-10 text-center text-on-surface-variant text-sm">No applicants match. Clear the search or choose “All statuses”.</div>'}${r.length > 300 ? `<div class="p-3 text-xs text-outline text-center">Showing the first 300. Narrow the filters or export the CSV for all ${r.length}.</div>` : ''}</div>`;
+  const shown = r.slice(0, 300).map(e => e.id); if ($('#pk-all')) $('#pk-all').checked = shown.length > 0 && shown.every(i => SEL.has(i));
+  $('#pk-all').onchange = e => { shown.forEach(i => e.target.checked ? SEL.add(i) : SEL.delete(i)); V.pipeline() };
+  $$('.pk').forEach(c => c.onchange = () => { c.checked ? SEL.add(+c.value) : SEL.delete(+c.value); V.pipeline() });
+  if (SEL.size) { const mgr = TEAM.members.filter(m => m.role === 'product' && m.active);
+    $('#v-pipeline').insertAdjacentHTML('beforeend', `<div class="fixed left-0 right-0 bottom-0 z-[55] lg:left-72 bg-white shadow-[0_-4px_20px_rgba(0,0,0,.12)] px-3 sm:px-6 pt-3" style="padding-bottom:calc(12px + env(safe-area-inset-bottom))" role="region" aria-label="Assign selected applicants">
+     <div class="max-w-[1500px] mx-auto flex flex-wrap items-center gap-2"><b class="text-sm mr-1">${SEL.size} selected</b>
+     <select id="bulk-mgr" class="in" style="width:auto;min-width:200px;flex:1 1 200px;max-width:340px" aria-label="Manager"><option value="">Choose a manager…</option>${['oGV', 'oGTa', 'oGTe', ...new Set(mgr.map(m => m.dept_id))].filter((d, i, a) => a.indexOf(d) === i).map(d => `<optgroup label="${esc(d)}">${mgr.filter(m => m.dept_id === d).map(m => `<option value="${m.id}">${esc(m.name)} · ${m.load}/${m.capacity}</option>`).join('')}</optgroup>`).join('')}</select>
+     <button class="btn p" data-act="bulkassign">Assign</button><button class="btn s" data-act="bulkauto" title="Each applicant goes to the least busy manager of their product">Balance automatically</button><button class="btn s" data-act="bulkrelease">Remove manager</button><button class="btn s" data-act="bulkclear">Clear</button></div></div>`); }
   const bind = (id, k) => $(id).onchange = e => { PF[k] = e.target.value; V.pipeline() }; bind('#f-status', 'status'); bind('#f-product', 'product'); bind('#f-mode', 'mode'); bind('#f-lead', 'lead');
 };
 $('#search').oninput = () => { if (cur !== 'pipeline') go('pipeline'); else V.pipeline(); $('#search').focus() };
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('tr[data-act=open]')) A.open(e.target) });
 A.open = a => openEp(+a.dataset.id);
+A.noop = () => {};
+const bulk = async (member_id, msg) => { const r = await post('/api/eps/assign', { ids: [...SEL], member_id }); SEL.clear(); const who = Object.entries(r.by).map(([n, c]) => `${n} (${c})`).join(', '); toast(`${r.assigned} updated${who ? ': ' + who : ''}${r.skipped ? `. ${r.skipped} skipped (not confirmed yet, already theirs, or no manager free).` : '.'}`); await load(true) };
+A.bulkassign = async () => { const v = $('#bulk-mgr').value; if (!v) return toast('Choose a manager first.'); await bulk(+v) };
+A.bulkauto = () => bulk('auto'); A.bulkrelease = () => bulk(null); A.bulkclear = () => { SEL.clear(); V.pipeline() };
 A.export = () => { const r = filtered(), cols = ['ref', 'first_name', 'last_name', 'email', 'phone', 'university', 'field', 'year_of_study', 'interest', 'product', 'regions', 'start_date', 'duration', 'status', 'dept_id', 'owner_name', 'capture_mode', 'am_name', 'campaign', 'referral', 'join_interest', 'event_interest'];
   const csv = [cols.join(','), ...r.map(e => cols.map(c => '"' + String(e[c] ?? '').replace(/"/g, '""').replace(/^([=+\-@])/, "'$1") + '"').join(','))].join('\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' })); a.download = 'aiesec-bardo-applicants.csv'; a.click() };
@@ -164,14 +186,14 @@ async function fileToTextarea(input, target, status) {
 
 // ---------- applicant drawer ----------
 async function openEp(id) {
-  const { ep, events, apps } = await api('/api/eps/' + id), pool = TEAM.members.filter(m => m.role === 'product' && m.dept_id === ep.dept_id && m.active);
+  const { ep, events, apps } = await api('/api/eps/' + id), pool = TEAM.members.filter(m => m.role === 'product' && m.active);
   const skills = Object.entries(ep.skills || {}).sort((a, b) => b[1] - a[1]);
   const kv = (a, b) => `<div><dt class="text-xs text-outline">${a}</dt><dd class="font-semibold break-words text-sm">${esc(b || '—')}</dd></div>`;
   $('#drawer-body').innerHTML = `<div class="flex justify-between items-start gap-3"><div><div class="text-xs text-outline">${esc(ep.ref)} · ${ep.capture_mode === 'guided' ? 'Guided by ' + esc(ep.member_name || '') : 'Online'}</div><h2 class="font-display font-bold text-2xl tracking-tight">${esc(ep.first_name)} ${esc(ep.last_name)}</h2><div class="mt-2 flex gap-2 flex-wrap">${stPill(ep.status)}${pill(PRODUCT[ep.product], 'bg-primary-fixed text-on-primary-fixed')}${ep.aiesec_account ? pill('AIESEC.org account', 'bg-emerald-100 text-emerald-900') : ''}</div></div><button data-act="close" class="p-2 rounded-lg hover:bg-surface-container" aria-label="Close"><span class="ms">close</span></button></div>
   <dl class="mt-6 grid grid-cols-2 gap-x-4 gap-y-3">${kv('Email', ep.email)}${kv('Phone', ep.phone)}${kv('University', ep.university)}${kv('Field and year', ep.field + ' · ' + ep.year_of_study)}${kv('Wants', ep.interest)}${kv('Destinations', (ep.regions || '').split(',').join(', '))}${kv('Available from', fmtD(ep.start_date))}${kv('Duration', ep.duration)}${kv('Motivation', ep.motivation)}${kv('Heard about us', ep.referral + (ep.campaign ? ' (' + ep.campaign + ')' : ''))}${kv('Join the team', ep.join_interest)}${kv('Business and AI event', ep.event_interest)}${ep.understood ? kv('Explanation understood', ep.understood) : ''}${ep.rating ? kv('Rating of manager', '★'.repeat(ep.rating)) : ''}</dl>
   <div class="mt-6 grid gap-3">
    <label class="text-xs font-semibold">Stage<select id="d-status" class="in mt-1">${Object.entries(LABEL).map(([k, v]) => `<option value="${k}" ${k === ep.status ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
-   ${pool.length ? `<label class="text-xs font-semibold">Owner<select id="d-owner" class="in mt-1">${pool.map(m => `<option value="${m.id}" ${m.id === ep.member_id ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select></label>` : ''}
+   ${pool.length ? `<label class="text-xs font-semibold">Manager<select id="d-owner" class="in mt-1">${[ep.dept_id, ...new Set(pool.map(m => m.dept_id))].filter((d, i, a) => d && a.indexOf(d) === i).map(d => `<optgroup label="${esc(d)}${d === ep.dept_id ? ' (their department)' : ''}">${pool.filter(m => m.dept_id === d).map(m => `<option value="${m.id}" ${m.id === ep.member_id ? 'selected' : ''}>${esc(m.name)} · ${m.load}/${m.capacity}</option>`).join('')}</optgroup>`).join('')}</select></label>` : ''}
    <label class="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" id="d-acc" class="w-4 h-4 accent-[#005bb2]" ${ep.aiesec_account ? 'checked' : ''}> AIESEC.org account created</label>
    ${ep.status === 'pending_email' ? '<button class="btn s" data-act="resend" data-id="' + ep.id + '">Resend confirmation email</button>' : ''}</div>
   <h3 class="font-display font-bold mt-8 mb-2">CV and skills</h3>
@@ -184,7 +206,7 @@ async function openEp(id) {
   $('#drawer').classList.add('on'); $('#scrim').classList.remove('hidden'); $('#drawer').dataset.id = id;
   const done = async () => { await load(true); openEp(id) };
   $('#d-status').onchange = async e => { await post(`/api/eps/${id}/status`, { status: e.target.value }); done() };
-  if ($('#d-owner')) $('#d-owner').onchange = async e => { await post(`/api/eps/${id}/reassign`, { member_id: +e.target.value }); toast('Reassigned. The new owner was emailed.'); done() };
+  if ($('#d-owner')) $('#d-owner').onchange = async e => { await post(`/api/eps/${id}/reassign`, { member_id: +e.target.value }); toast('Manager changed. They were emailed.'); done() };
   $('#d-acc').onchange = async e => { await post(`/api/eps/${id}/account`, { value: e.target.checked }); done() };
   $('#d-cvfile').onchange = e => fileToTextarea(e.target, $('#d-cv'), $('#d-cvst'));
   $$('[data-act-change=appstatus]').forEach(s => s.onchange = async e => { await post(`/api/applications/${s.dataset.id}/status`, { status: e.target.value }); done() });

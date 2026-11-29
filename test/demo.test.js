@@ -1,0 +1,20 @@
+process.env.SQLITE_FILE = ':memory:'; process.env.ADMIN_KEY = 'k'; process.env.BASE_URL = 'http://t';
+const test = require('node:test'), assert = require('node:assert'), db = require('../lib/db'), demo = require('../lib/demo'), core = require('../lib/core'), tm = require('../lib/tm'), cal = require('../lib/cal');
+const cnt = async t => Number((await db.get(`SELECT COUNT(*) c FROM ${t}`)).c);
+test('demo data loads, powers every page, and removes cleanly without touching real data', async () => {
+  await db.ready(); await core.createOpp({ title: 'Real opportunity', product: 'GTe', country: 'Germany', start_date: new Date(Date.now() + 40 * 864e5).toISOString().slice(0, 10), duration_months: 6, slots: 1 });
+  await tm.addLcMember({ name: 'Real Member', email: 'real@lc.org' });
+  const base = { eps: await cnt('eps'), opps: await cnt('opportunities'), mem: await cnt('lc_members') };
+  const r = await demo.load(); assert.equal(r.applicants, 70); assert.equal(r.opportunities, 14); assert.equal(r.members, 14);
+  await assert.rejects(demo.load(), /already loaded/);
+  const s = await core.stats(); assert.ok(s.total >= 70 && s.kpis.openOpps >= 6); assert.ok((await core.listEps()).length >= 70);
+  const o = await tm.overview(); assert.ok(o.counts.total === 15 && o.avgParticipation !== null && o.alerts.length > 0 && o.upcoming.length > 0);
+  assert.ok((await tm.listActivities()).some(a => a.status === 'cancelled') && (await tm.listActivities()).some(a => a.rate !== null));
+  const ev = await cal.listEvents(Date.now() - 70 * 864e5, Date.now() + 40 * 864e5); assert.ok(ev.length >= 8);
+  assert.equal(await cnt('outbox'), 0, 'demo sends no email');
+  const opp = (await core.listOpps()).find(x => x.title === 'Software Developer Intern'); assert.ok(await core.matchOpp(opp.id, { scope: 'all' }));
+  const c = await demo.clear(); assert.equal(c.applicants, 70);
+  assert.deepEqual({ eps: await cnt('eps'), opps: await cnt('opportunities'), mem: await cnt('lc_members') }, base);
+  assert.equal(await cnt('lc_activities'), 0); assert.equal(await cnt('calendar_events'), 0); assert.equal(await cnt('applications'), 0); assert.equal(await demo.hasDemo(), false);
+  assert.equal((await demo.load()).applicants, 70); await demo.clear();
+});

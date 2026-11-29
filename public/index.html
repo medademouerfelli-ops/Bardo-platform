@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>AIESEC Bardo</title>
+<link rel="icon" type="image/png" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#005bb2">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
@@ -26,14 +27,39 @@
  button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid #005bb2;outline-offset:2px}
  #drawer{transform:translateX(100%);transition:transform .25s}#drawer.on{transform:none}
  dialog{border:0;border-radius:16px;padding:0;max-width:560px;width:calc(100% - 32px);box-shadow:0 20px 60px #0004}dialog::backdrop{background:#0006}
- @media (prefers-reduced-motion:reduce){#drawer{transition:none}}
- @media(max-width:1023px){aside#side{display:none}.lpad{padding-left:0!important}header#top{left:0!important}}
+ @media (prefers-reduced-motion:reduce){#drawer,#mmenu{transition:none}}
+ #mmenu{transform:translateX(-105%);transition:transform .22s;visibility:hidden}#mmenu.on{transform:none;visibility:visible}
+ @media(max-width:1023px){aside#side{display:none}.lpad{padding-left:0!important}header#top{left:0!important;padding-top:env(safe-area-inset-top)}}
+ @media(max-width:639px){
+  .in,select.in,textarea.in{font-size:16px}.in{height:44px}.btn{height:44px}.btn.sm{height:38px}
+  dialog{width:100%;max-width:100%;margin:auto 0 0 0;border-radius:18px 18px 0 0;max-height:92dvh;overflow-y:auto}
+  dialog #dlg-body{padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+  th,td{padding:10px 12px}td{font-size:13px}
+  .card{border-radius:14px}
+  #toast{left:12px;right:12px;transform:none;bottom:calc(78px + env(safe-area-inset-bottom));text-align:center}
+  .pill{white-space:normal;text-align:left}
+  /* tables become one card per row on phones; labels come from the column headers (see labelTables in app.js) */
+  table,table tbody,table tr,table td{display:block;width:100%}table thead{display:none}
+  table tr{padding:12px 14px;border-top:1px solid #edf4ff}table tbody tr:first-child{border-top:0}
+  table td{border:0;padding:4px 0 4px 40%;position:relative;display:block;text-align:left;font-size:13px;min-height:24px}
+  table td[data-label]:not([data-label=""])::before{content:attr(data-label);position:absolute;left:0;top:6px;width:36%;font-size:11px;font-weight:700;letter-spacing:.03em;color:#49607e}
+  table td[data-label=""],table td.nm,table td[colspan]{padding-left:0}
+  table td[data-label="Actions"],table td[data-label=""]:last-child{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  table td.nm{font-size:14px}table td.nm::before{content:none!important}
+  table td:empty{display:none}table td[colspan]{display:block;text-align:center}
+ }
+ .view .flex.gap-2,.view .flex.gap-3{flex-wrap:wrap}
+ #tabbar{display:none}
+ @media(max-width:1023px){#tabbar{display:grid}main{padding-bottom:calc(72px + env(safe-area-inset-bottom))}}
+ #tabbar{grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:45;background:#fffffff2;backdrop-filter:blur(12px);border-top:1px solid #dbeafb;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+ #tabbar button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;font-weight:600;color:#49607e;padding:4px 2px;border-radius:10px;min-height:48px}
+ #tabbar button.on{color:#005bb2;background:#edf4ff}#tabbar .ms{font-size:24px}
 </style></head>
 <body class="bg-surface text-on-surface antialiased">
 
 <div id="gate" class="fixed inset-0 z-[100] bg-surface grid place-items-center p-6">
   <form id="gate-form" class="card p-8 w-full max-w-sm">
-    <div class="w-10 h-10 rounded-lg bg-primary text-white grid place-items-center font-display font-extrabold mb-4">A</div>
+    <img src="/logo.png" alt="AIESEC Bardo" width="56" height="56" class="rounded-full flex-none mb-4" style="width:56px;height:56px">
     <h1 class="font-display font-bold text-2xl tracking-tight">Bardo sign in</h1>
     <p class="text-sm text-on-surface-variant mt-1 mb-5">Enter the committee admin key to open the dashboard.</p>
     <label class="sr-only" for="key">Admin key</label>
@@ -45,19 +71,9 @@
 
 <aside id="side" class="fixed left-0 top-0 h-full w-72 bg-white z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,.04)]">
   <div>
-    <div class="h-16 px-6 flex items-center gap-3"><div class="w-9 h-9 rounded-lg bg-primary text-white grid place-items-center font-display font-extrabold">A</div>
+    <div class="h-16 px-6 flex items-center gap-3"><img src="/logo.png" alt="AIESEC Bardo" width="40" height="40" class="rounded-full flex-none" style="width:40px;height:40px">
       <div><div class="font-display font-bold leading-none tracking-tight">AIESEC Bardo</div><div class="text-[11px] text-secondary mt-1">From first form to realization</div></div></div>
-    <nav class="nav flex flex-col gap-1 px-4 mt-4" id="nav" aria-label="Sections">
-      <a data-v="dash" class="on" tabindex="0"><span class="ms">dashboard</span>Dashboard</a>
-      <a data-v="attraction" tabindex="0"><span class="ms">campaign</span>Attraction</a>
-      <a data-v="pipeline" tabindex="0"><span class="ms">groups</span><span class="flex-1">Pipeline</span><span id="nav-count" class="pill bg-secondary-container text-on-secondary-container">0</span></a>
-      <a data-v="opps" tabindex="0"><span class="ms">work</span>Opportunities</a>
-      <a data-v="matching" tabindex="0"><span class="ms">join_inner</span>Matching</a>
-      <a data-v="tm" tabindex="0"><span class="ms">diversity_3</span>TM Corner</a>
-      <a data-v="team" tabindex="0"><span class="ms">account_tree</span>Teams</a>
-      <a data-v="auto" tabindex="0"><span class="ms">bolt</span>Automations</a>
-      <a data-v="mail" tabindex="0"><span class="ms">outbox</span>Email outbox</a>
-    </nav>
+    <nav class="nav flex flex-col gap-1 px-4 mt-4" id="nav" aria-label="Sections"></nav>
   </div>
   <div class="m-4 p-4 rounded-xl bg-surface-container-low text-sm">
     <div class="font-semibold mb-1">Public form</div>
@@ -67,7 +83,8 @@
 </aside>
 
 <div class="lpad pl-72">
-<header id="top" class="fixed top-0 left-72 right-0 h-16 bg-surface/80 backdrop-blur-xl z-40 flex items-center justify-between gap-3 px-4 sm:px-6 shadow-[0_1px_8px_rgba(0,0,0,.04)]">
+<header id="top" class="fixed top-0 left-72 right-0 h-16 bg-surface/80 backdrop-blur-xl z-40 flex items-center justify-between gap-3 px-3 sm:px-6 shadow-[0_1px_8px_rgba(0,0,0,.04)]">
+  <button id="menubtn" class="btn s lg:hidden flex-none" style="padding:0;width:40px;justify-content:center" aria-label="Open menu" aria-controls="mmenu" aria-expanded="false"><span class="ms">menu</span></button>
   <div class="relative w-full max-w-md"><span class="ms absolute left-3 top-1/2 -translate-y-1/2 text-outline">search</span>
     <label class="sr-only" for="search">Search applicants</label>
     <input id="search" class="w-full h-10 pl-10 pr-4 bg-surface-container-low rounded-lg text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Search name, email, reference, university"></div>
@@ -75,22 +92,25 @@
     <button id="refresh" class="btn s"><span class="ms">refresh</span><span class="hidden sm:inline">Refresh</span></button></div>
 </header>
 
-<main class="pt-16"><div class="p-4 sm:p-6 max-w-[1500px] mx-auto">
-  <nav class="lg:hidden flex gap-2 overflow-x-auto pb-3 -mx-1 px-1" id="mnav" aria-label="Sections (mobile)"></nav>
+<main class="pt-16"><div class="p-3 sm:p-6 max-w-[1500px] mx-auto min-w-0">
   <section id="v-dash" class="view on space-y-6"></section>
   <section id="v-attraction" class="view space-y-6"></section>
   <section id="v-pipeline" class="view space-y-4"></section>
   <section id="v-opps" class="view space-y-4"></section>
   <section id="v-matching" class="view space-y-4"></section>
   <section id="v-tm" class="view space-y-4"></section>
+  <section id="v-links" class="view space-y-4"></section>
   <section id="v-team" class="view space-y-6"></section>
   <section id="v-auto" class="view space-y-6"></section>
   <section id="v-mail" class="view space-y-4"></section>
 </div></main></div>
 
+<nav id="tabbar" aria-label="Main sections"></nav>
 <div id="scrim" class="fixed inset-0 bg-black/30 z-[60] hidden"></div>
+<div id="mscrim" class="fixed inset-0 bg-black/40 z-[80] hidden"></div>
+<aside id="mmenu" class="fixed left-0 top-0 h-full w-72 max-w-[85vw] bg-white z-[90] shadow-2xl flex flex-col justify-between overflow-y-auto" aria-label="Menu" aria-hidden="true"><div><div class="h-16 px-5 flex items-center justify-between"><div class="flex items-center gap-3"><img src="/logo.png" alt="" width="36" height="36" class="rounded-full" style="width:36px;height:36px"><span class="font-display font-bold tracking-tight">AIESEC Bardo</span></div><button class="btn s" style="padding:0;width:40px;justify-content:center" data-act="closemenu" aria-label="Close menu"><span class="ms">close</span></button></div><nav class="nav flex flex-col gap-1 px-3 mt-2" id="mnav" aria-label="Sections (mobile)"></nav></div><div class="m-4 p-4 rounded-xl bg-surface-container-low text-sm"><div class="font-semibold mb-1">Public form</div><a href="/apply" target="_blank" class="text-primary font-semibold hover:underline">/apply</a></div></aside>
 <aside id="drawer" class="fixed right-0 top-0 h-full w-full max-w-lg bg-white z-[70] shadow-2xl overflow-y-auto" aria-label="Applicant details"><div id="drawer-body" class="p-6"></div></aside>
 <dialog id="dlg"><div id="dlg-body" class="p-6"></div></dialog>
 <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[120] hidden px-4 py-3 rounded-xl bg-inverse-surface text-white text-sm shadow-xl" style="background:#24323f" role="status"></div>
-<script src="/app.js"></script><script src="/app2.js"></script><script src="/tm.js"></script>
+<script src="/app.js"></script><script src="/app2.js"></script><script src="/tm.js"></script><script src="/links.js"></script>
 </body></html>

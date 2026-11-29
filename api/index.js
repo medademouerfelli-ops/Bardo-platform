@@ -1,7 +1,7 @@
 'use strict';
 // Single serverless function: every /api/* route and /verify land here (see vercel.json rewrites).
 const crypto = require('crypto');
-const core = require('../lib/core'), db = require('../lib/db'), tm = require('../lib/tm'), cal = require('../lib/cal');
+const core = require('../lib/core'), db = require('../lib/db'), tm = require('../lib/tm'), cal = require('../lib/cal'), links = require('../lib/links'), aiesec = require('../lib/aiesec');
 const { HttpError } = core;
 
 const json = (res, code, obj) => { res.statusCode = code; res.setHeader('Content-Type', 'application/json'); res.setHeader('Cache-Control', 'no-store'); res.end(JSON.stringify(obj)); };
@@ -51,6 +51,7 @@ module.exports = async function handler(req, res) {
     if (M === 'GET' && p === '/api/meta') return json(res, 200, core.constants);
     if (M === 'GET' && p === '/api/stats') return json(res, 200, await core.stats());
     if (M === 'GET' && p === '/api/eps') return json(res, 200, await core.listEps());
+    if (M === 'POST' && p === '/api/eps/assign') { const b = await body(); return json(res, 200, await core.assignMany(b.ids, b.member_id === undefined ? undefined : b.member_id, { notify: b.notify })); }
     if (seg[2] === 'eps' && seg[3]) {
       const n = id(3);
       if (M === 'GET' && !seg[4]) return json(res, 200, await core.getEp(n));
@@ -60,6 +61,7 @@ module.exports = async function handler(req, res) {
         else if (seg[4] === 'cv') await core.setCv(n, b.text); else if (seg[4] === 'account') await core.setAccount(n, b.value); else return json(res, 404, { error: 'Not found.' });
         return json(res, 200, { ok: true }); }
     }
+    if (M === 'POST' && p === '/api/opps/preview') { const r = await aiesec.preview(await body()); return json(res, 200, { ...r, existing: await core.oppByLink(r.url) }); }
     if (p === '/api/opps') { if (M === 'GET') return json(res, 200, await core.listOpps()); if (M === 'POST') return json(res, 201, await core.createOpp(await body())); }
     if (M === 'POST' && p === '/api/opps/import') return json(res, 200, await core.importOpps((await body()).rows));
     if (seg[2] === 'opps' && seg[3]) {
@@ -75,7 +77,10 @@ module.exports = async function handler(req, res) {
     if (M === 'POST' && p === '/api/team/member') return json(res, 201, await core.addMember(await body()));
     if (M === 'POST' && p === '/api/team/import') { const b = await body(); return json(res, 200, await core.importMembers(b.rows, !!b.pause_existing)); }
     if (M === 'POST' && seg[2] === 'team' && seg[3] === 'member' && seg[4]) { await core.updateMember(id(4), await body()); return json(res, 200, { ok: true }); }
+    if (M === 'POST' && seg[2] === 'team' && seg[3] === 'dept' && seg[4] && seg[5] === 'mode') { await core.setAssignMode(seg[4], (await body()).mode); return json(res, 200, { ok: true }); }
     if (M === 'POST' && seg[2] === 'team' && seg[3] === 'dept' && seg[4]) { await core.updateDept(seg[4], (await body()).email); return json(res, 200, { ok: true }); }
+    if (p === '/api/links') { if (M === 'GET') return json(res, 200, { items: await links.list(), categories: links.CATEGORIES }); if (M === 'POST') return json(res, 201, await links.add(await body())); }
+    if (seg[2] === 'links' && seg[3]) { if (M === 'POST') { await links.update(id(3), await body()); return json(res, 200, { ok: true }); } if (M === 'DELETE') { await links.remove(id(3)); return json(res, 200, { ok: true }); } }
     // TM Corner
     if (p.startsWith('/api/tm/')) {
       if (M === 'GET' && p === '/api/tm/overview') return json(res, 200, { ...await tm.overview(), constants: tm.constants });
@@ -107,6 +112,7 @@ module.exports = async function handler(req, res) {
       if (M === 'GET' && p === '/api/cal/status') return json(res, 200, await cal.status());
       if (M === 'POST' && p === '/api/cal/sync') { const r = await cal.sync({ ifOlderThan: (await body()).ifOlderThan }); return json(res, 200, { ...r, status: await cal.status() }); }
     }
+    if (p === '/api/demo') { const demo = require('../lib/demo'); if (M === 'GET') return json(res, 200, { loaded: await demo.hasDemo() }); if (M === 'POST') return json(res, 200, await demo.load()); if (M === 'DELETE') return json(res, 200, await demo.clear()); }
     if (M === 'GET' && p === '/api/automations') return json(res, 200, await core.automationsInfo());
     if (M === 'POST' && seg[2] === 'automations' && seg[4] === 'run') return json(res, 200, await core.runAutomation(seg[3], true));
     if (M === 'GET' && p === '/api/outbox') return json(res, 200, await core.outbox());

@@ -67,3 +67,16 @@ Declaring an activity adds it to the calendar. Marking it done with attendance f
 5. Vercel → Settings → Environment Variables: `GOOGLE_SERVICE_ACCOUNT_JSON` (whole file), `GOOGLE_CALENDAR_ID`, optional `TZ_NAME` (default `Africa/Tunis`). Redeploy.
 
 Rules: changes made in Bardo are sent first, then Google's changes come back. If both changed, the later change wins. Recurring Google events are read-only in Bardo. Activity events are edited in LC building (a change made in Google is copied to the activity). Sync runs on Sync now, when the Calendar tab opens (if the last sync is over 2 minutes old), after each change, and daily at 07:00 UTC. A failed push stays pending and is retried.
+
+## Opportunities from an aiesec.org link
+Matching → "I have an opportunity" → paste a link like `https://aiesec.org/opportunity/global-teacher/1332209` → **Read and find CVs**. Bardo reads the page (structured data first, then the visible text), saves it as an opportunity (product comes from the link: global-teacher = GTa, global-talent = GTe, global-volunteer = GV), and ranks the CVs.
+- If the page does not state the duration or start date, Bardo assumes 3 months (1.5 for GV) and 30 days from now, and says so. If the title, product or country is unclear, a form opens to complete them.
+- If aiesec.org blocks the server or needs a login, Bardo asks you to paste the page text instead, and works from that.
+- Only `https://aiesec.org` opportunity links are read.
+- **CV to opportunities:** Bardo ranks the opportunities saved in it. aiesec.org has no public search Bardo can call, so the CV result shows the CV's keywords and a button to open aiesec.org search. Paste any listing you like into "I have an opportunity" to see how well the CV fits.
+
+## Who manages new applicants
+Teams → each department card → **New applicants go to**: the least busy member (automatic, default), nobody yet (you assign them in the Pipeline), or always one named member. If that person is paused, Bardo falls back to balancing. Pipeline → filter "No manager yet" lists applicants waiting.
+
+## Links
+Sidebar → Links: shared bookmarks with categories, pinned links, search and copy.
