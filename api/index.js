@@ -75,7 +75,7 @@ module.exports = async function handler(req, res) {
     if (M === 'POST' && p === '/api/opps/import') return json(res, 200, await core.importOpps((await body()).rows));
     if (seg[2] === 'opps' && seg[3]) {
       const n = id(3);
-      if (M === 'GET' && seg[4] === 'match') return json(res, 200, await core.matchOpp(n, { scope: q.get('scope') === 'all' ? 'all' : 'active', anyProduct: flag('any') }));
+      if (M === 'GET' && seg[4] === 'match') return json(res, 200, await core.matchOpp(n, { scope: q.get('scope') === 'all' ? 'all' : 'active', anyProduct: flag('any'), min: q.get('min') }));
       if (M === 'POST' && !seg[4]) { await core.updateOpp(n, await body()); return json(res, 200, { ok: true }); }
       if (M === 'DELETE' && !seg[4]) { await core.deleteOpp(n); return json(res, 200, { ok: true }); }
     }

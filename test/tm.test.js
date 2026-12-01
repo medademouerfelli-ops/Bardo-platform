@@ -48,7 +48,7 @@ test('calendar works without Google: create, validate, edit, delete, deadlines',
   await assert.rejects(cal.updateEvent(id, { starts_at: T(2031, 3, 1, 9), ends_at: T(2031, 3, 1, 8) }), /cannot end before/);
   await cal.updateEvent(id, { title: 'Board meeting (moved)' });
   assert.equal((await cal.listEvents(T(2031, 3, 1), T(2031, 3, 2)))[0].title, 'Board meeting (moved)');
-  await db.run("INSERT INTO opportunities(title,product,country,deadline,status,created_at) VALUES('Dev intern','GTe','Egypt','2031-03-10','open',?)", [Date.now()]).catch(() => {});
+  await db.run("INSERT INTO opportunities(title,product,country,deadline,status,created_at) VALUES('Dev intern','GTa','Egypt','2031-03-10','open',?)", [Date.now()]).catch(() => {});
   const ev = await cal.listEvents(T(2031, 3, 1), T(2031, 3, 31)); const dl = ev.find(e => e.virtual);
   if (dl) { assert.equal(dl.kind, 'deadline'); assert.equal(dl.all_day, 1); assert.equal(dl.readonly, 1); }
   await cal.deleteEvent(id); assert.equal(await row(id), undefined);

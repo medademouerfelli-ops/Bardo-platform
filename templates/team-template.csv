@@ -1,5 +1,5 @@
 name,email,role,dept_id,capacity
 EXAMPLE - delete this row,example1@example.org,product,oGV,8
-EXAMPLE - delete this row,example2@example.org,product,oGTa,8
-EXAMPLE - delete this row,example3@example.org,product,oGTe,8
+EXAMPLE - delete this row,example2@example.org,product,oGTe,8
+EXAMPLE - delete this row,example3@example.org,product,oGTa,8
 EXAMPLE - delete this row,example4@example.org,am,,0

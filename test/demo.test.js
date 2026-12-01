@@ -2,7 +2,7 @@ process.env.SQLITE_FILE = ':memory:'; process.env.ADMIN_KEY = 'k'; process.env.B
 const test = require('node:test'), assert = require('node:assert'), db = require('../lib/db'), demo = require('../lib/demo'), core = require('../lib/core'), tm = require('../lib/tm'), cal = require('../lib/cal');
 const cnt = async t => Number((await db.get(`SELECT COUNT(*) c FROM ${t}`)).c);
 test('demo data loads, powers every page, and removes cleanly without touching real data', async () => {
-  await db.ready(); await core.createOpp({ title: 'Real opportunity', product: 'GTe', country: 'Germany', start_date: new Date(Date.now() + 40 * 864e5).toISOString().slice(0, 10), duration_months: 6, slots: 1 });
+  await db.ready(); await core.createOpp({ title: 'Real opportunity', product: 'GTa', country: 'Germany', start_date: new Date(Date.now() + 40 * 864e5).toISOString().slice(0, 10), duration_months: 6, slots: 1 });
   await tm.addLcMember({ name: 'Real Member', email: 'real@lc.org' });
   const base = { eps: await cnt('eps'), opps: await cnt('opportunities'), mem: await cnt('lc_members') };
   const r = await demo.load(); assert.equal(r.applicants, 70); assert.equal(r.opportunities, 14); assert.equal(r.members, 14);

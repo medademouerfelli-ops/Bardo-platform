@@ -27,23 +27,23 @@ test('guided registration, verification, routing and emails', async () => {
   const v = await call('GET', '/verify?token=' + tok, null, {}); assert.equal(v.s, 200); assert.match(v.j, /Email confirmed/);
   const again = await call('GET', '/verify?token=' + tok, null, {}); assert.equal(again.s, 200); assert.match(again.j, /Already confirmed/); // second click or mail-scanner prefetch must not look like a failure
   const list = (await call('GET', '/api/eps')).j; ep1 = list[0];
-  assert.equal(ep1.first_name, 'Lucas'); assert.equal(ep1.phone, '+21620123456'); assert.equal(ep1.product, 'GTe'); assert.equal(ep1.status, 'assigned'); assert.equal(ep1.dept_id, 'oGTe'); assert.equal(ep1.capture_mode, 'guided'); assert.ok(ep1.owner_name && ep1.am_name && ep1.cv_len > 0);
+  assert.equal(ep1.first_name, 'Lucas'); assert.equal(ep1.phone, '+21620123456'); assert.equal(ep1.product, 'GTa'); assert.equal(ep1.status, 'assigned'); assert.equal(ep1.dept_id, 'oGTa'); assert.equal(ep1.capture_mode, 'guided'); assert.ok(ep1.owner_name && ep1.am_name && ep1.cv_len > 0);
   const kinds = (await call('GET', '/api/outbox')).j.map(m => m.kind); for (const k of ['dept_assignment', 'ep_assigned', 'am_confirmed']) assert.ok(kinds.includes(k), k);
 });
 test('online registration without CV goes to the right product', async () => {
   const r = await call('POST', '/api/register', form({ email: 'sara@gmail.com', first_name: 'Sara', interest: 'Teaching Internship', referral: 'Instagram / Social Media', understood: '', rating: null, regions: ['Asia', 'Anywhere'], campaign: 'ig-post-3' })); assert.equal(r.s, 201, JSON.stringify(r.j));
   const m = (await call('GET', '/api/outbox')).j.find(x => x.kind === 'verify' && x.to_addr === 'sara@gmail.com'); await call('GET', '/verify?token=' + m.body.match(/token=(\w+)/)[1], null, {});
-  const s = (await call('GET', '/api/eps')).j.find(e => e.first_name === 'Sara'); assert.equal(s.dept_id, 'oGTa'); assert.equal(s.capture_mode, 'online'); assert.equal(s.regions, 'Anywhere');
+  const s = (await call('GET', '/api/eps')).j.find(e => e.first_name === 'Sara'); assert.equal(s.dept_id, 'oGTe'); assert.equal(s.capture_mode, 'online'); assert.equal(s.regions, 'Anywhere');
 });
 let opp;
 test('opportunities: create, import, matching both directions, propose', async () => {
-  const mk = (o) => ({ title: 'Web Developer Intern', product: 'GTe', country: 'Portugal', city: 'Lisbon', duration_months: 6, start_date: new Date(Date.now() + 70 * 864e5).toISOString().slice(0, 10), skills: 'Python, JavaScript, SQL', description: 'Build web apps', slots: 2, link: 'https://aiesec.org/x', ...o });
+  const mk = (o) => ({ title: 'Web Developer Intern', product: 'GTa', country: 'Portugal', city: 'Lisbon', duration_months: 6, start_date: new Date(Date.now() + 70 * 864e5).toISOString().slice(0, 10), skills: 'Python, JavaScript, SQL', description: 'Build web apps', slots: 2, link: 'https://aiesec.org/x', ...o });
   assert.equal((await call('POST', '/api/opps', mk({ title: '' }))).s, 422);
   opp = (await call('POST', '/api/opps', mk())).j.id; assert.ok(opp);
   const imp = await call('POST', '/api/opps/import', { rows: [mk({ title: 'Marketing Intern', country: 'Egypt', skills: 'SEO' }), mk({ title: '', country: '' })] }); assert.equal(imp.j.added, 1); assert.equal(imp.j.errors.length, 1);
   const m = (await call('GET', `/api/opps/${opp}/match`)).j; assert.equal(m.results[0].ep_id, ep1.id); assert.ok(m.results[0].score >= 70, 'score ' + m.results[0].score); assert.ok(m.results[0].matched.includes('Python'));
   assert.ok((await call('GET', '/api/outbox')).j.some(x => x.kind === 'opp_alert'), 'department alerted on new opportunity');
-  const cv = await call('POST', '/api/match/profile', { text: CV, regions: ['Europe'], duration: '6–12 months', product: 'GTe' }); assert.equal(cv.j.results[0].opp_id, opp);
+  const cv = await call('POST', '/api/match/profile', { text: CV, regions: ['Europe'], duration: '6–12 months', product: 'GTa' }); assert.equal(cv.j.results[0].opp_id, opp);
   const own = (await call('GET', `/api/eps/${ep1.id}/match`)).j; assert.equal(own.results[0].opp_id, opp);
   const pr = await call('POST', '/api/applications', { ep_id: ep1.id, opp_id: opp, score: 90 }); assert.ok(pr.j.id); assert.ok((await call('POST', '/api/applications', { ep_id: ep1.id, opp_id: opp })).j.already);
   assert.ok((await call('GET', '/api/outbox')).j.some(x => x.kind === 'proposal'));
@@ -53,7 +53,7 @@ test('opportunities: create, import, matching both directions, propose', async (
 test('status, cv, account, reassign, team', async () => {
   await call('POST', `/api/eps/${ep1.id}/status`, { status: 'contacted' }); assert.equal((await call('POST', `/api/eps/${ep1.id}/cv`, { text: 'short' })).s, 400);
   assert.equal((await call('POST', `/api/eps/${ep1.id}/account`, { value: true })).s, 200);
-  const t = (await call('GET', '/api/team')).j; const other = t.members.find(m => m.dept_id === 'oGTe' && m.id !== ep1.member_id); assert.equal((await call('POST', `/api/eps/${ep1.id}/reassign`, { member_id: other.id })).s, 200);
+  const t = (await call('GET', '/api/team')).j; const other = t.members.find(m => m.dept_id === 'oGTa' && m.id !== ep1.member_id); assert.equal((await call('POST', `/api/eps/${ep1.id}/reassign`, { member_id: other.id })).s, 200);
   const am = await call('POST', '/api/team/member', { name: 'Nour Ben Ali', email: 'nour@x.tn', role: 'am' }); assert.equal(am.j.code, 'nour');
 });
 test('automations', async () => {
@@ -62,7 +62,7 @@ test('automations', async () => {
   assert.equal((await call('GET', '/api/cron/daily', null, {})).s, 401); assert.equal((await call('GET', '/api/cron/daily')).s, 200);
 });
 test('stats are consistent', async () => {
-  const s = (await call('GET', '/api/stats')).j; assert.equal(s.total, 2); assert.equal(s.funnel[0].count, 2); assert.equal(s.channels.mode[0].count, 1); assert.ok(s.supplyDemand.length >= 1); assert.ok(s.products.find(p => p.id === 'GTe').captured === 1);
+  const s = (await call('GET', '/api/stats')).j; assert.equal(s.total, 2); assert.equal(s.funnel[0].count, 2); assert.equal(s.channels.mode[0].count, 1); assert.ok(s.supplyDemand.length >= 1); assert.ok(s.products.find(p => p.id === 'GTa').captured === 1);
   assert.ok(s.ams.some(a => a.count === 1 && a.avgRating === 5));
 });
 
@@ -80,6 +80,6 @@ test('team import: validates rows, pauses the example team, and routes to the ne
   const reg = async email => { const q = await call('POST', '/api/register', form({ email, interest: email.startsWith('gv') ? 'Volunteering Internship' : 'Professional Internship' })); assert.equal(q.s, 201, JSON.stringify(q.j));
     const m = (await call('GET', '/api/outbox')).j.find(x => x.kind === 'verify' && x.to_addr === email); await call('GET', '/verify?token=' + m.body.match(/token=(\w+)/)[1], null, {}); return (await call('GET', '/api/eps')).j.find(e => e.email === email); };
   const gv = await reg('gv-team-import@gmail.com'); assert.equal(gv.owner_name, 'Amira Ben Salah');
-  const gte = await reg('gte-team-import@gmail.com'); assert.equal(gte.status, 'assigned'); assert.ok(!gte.owner_name, 'no active oGTe member: applicant is still assigned, to the department');
-  const dept = (await call('GET', '/api/outbox')).j.find(x => x.kind === 'dept_assignment' && /gte-team-import/.test(x.subject + x.body)); assert.match(dept.to_addr, /^ogte@/);
+  const gte = await reg('gte-team-import@gmail.com'); assert.equal(gte.status, 'assigned'); assert.ok(!gte.owner_name, 'no active oGTa member: applicant is still assigned, to the department');
+  const dept = (await call('GET', '/api/outbox')).j.find(x => x.kind === 'dept_assignment' && /gte-team-import/.test(x.subject + x.body)); assert.match(dept.to_addr, /^ogta@/);
 });

@@ -30,11 +30,11 @@ test('filters keep, drop and require', () => {
   assert.ok(match.passes(yes, f)); assert.ok(!match.passes(no, f)); assert.ok(match.passes(silent, f));
   assert.ok(!match.passes(silent, { ...f, unknown: 'drop' }));
   assert.ok(!match.passes(yes, { months_min: 3 })); assert.ok(match.passes(yes, { months_max: 2, regions: ['Egypt'] }));
-  assert.ok(!match.passes(yes, { products: ['GTa'] })); assert.ok(match.passes(yes, { languages: ['French'] }));
+  assert.ok(!match.passes(yes, { products: ['GTe'] })); assert.ok(match.passes(yes, { languages: ['French'] }));
 });
 test('background fit raises the score and a mismatch lowers it', () => {
-  const opp = { title: 'Marketing intern', product: 'GTe', country: 'Poland', duration_months: 6, start_date: '2027-02-01', skills: 'Social Media', description: 'Run social media.', details: match.extractDetails('', { backgrounds: 'Marketing' }) };
-  const base = { product: 'GTe', regions: [], start_date: '2027-01-15', duration: '3–6 months', motivation: '' };
+  const opp = { title: 'Marketing intern', product: 'GTa', country: 'Poland', duration_months: 6, start_date: '2027-02-01', skills: 'Social Media', description: 'Run social media.', details: match.extractDetails('', { backgrounds: 'Marketing' }) };
+  const base = { product: 'GTa', regions: [], start_date: '2027-01-15', duration: '3–6 months', motivation: '' };
   const fit = match.score({ ...base, field: 'Marketing and communication', text: 'Social media campaigns and branding for a student club. '.repeat(3) }, opp);
   const off = match.score({ ...base, field: 'Mechanical engineering', text: 'Social media campaigns for a student club. '.repeat(3) }, opp);
   assert.ok(fit.reasons.some(r => r.k === 'background' && r.ok === true)); assert.ok(off.reasons.some(r => r.k === 'background' && r.ok === false));
@@ -42,21 +42,21 @@ test('background fit raises the score and a mismatch lowers it', () => {
 });
 test('stored details, auto details and filtered CV matching', async () => {
   await require('../lib/db').ready();
-  const a = await core.createOpp({ title: 'Teaching in Cairo', product: 'GTa', country: 'Egypt', duration_months: 2, start_date: '2027-02-01', skills: 'English Teaching', description: PAGE, notify: false, details: { logistics: { accommodation: false }, backgrounds: ['Education & Languages'] } });
-  const b = await core.createOpp({ title: 'Teaching in Giza', product: 'GTa', country: 'Egypt', duration_months: 2, start_date: '2027-02-01', skills: 'English Teaching', description: 'Teach English. Accommodation is provided. Meals are included.', notify: false });
+  const a = await core.createOpp({ title: 'Teaching in Cairo', product: 'GTe', country: 'Egypt', duration_months: 2, start_date: '2027-02-01', skills: 'English Teaching', description: PAGE, notify: false, details: { logistics: { accommodation: false }, backgrounds: ['Education & Languages'] } });
+  const b = await core.createOpp({ title: 'Teaching in Giza', product: 'GTe', country: 'Egypt', duration_months: 2, start_date: '2027-02-01', skills: 'English Teaching', description: 'Teach English. Accommodation is provided. Meals are included.', notify: false });
   const opps = await core.listOpps(), oa = opps.find(o => o.id === a.id), ob = opps.find(o => o.id === b.id);
   assert.equal(oa.details.logistics.accommodation, false); assert.equal(oa.details.auto, false);
   assert.equal(ob.details.logistics.accommodation, true); assert.equal(ob.details.auto, false);
   const cv = 'English teaching volunteer, education student, communication and classroom experience. '.repeat(3);
-  const all = await core.matchProfile({ text: cv, field: 'Education', product: 'GTa' });
+  const all = await core.matchProfile({ text: cv, field: 'Education', product: 'GTe' });
   assert.ok(all.results.length >= 2);
-  const f = await core.matchProfile({ text: cv, field: 'Education', product: 'GTa', filters: { must: ['accommodation'] } });
+  const f = await core.matchProfile({ text: cv, field: 'Education', product: 'GTe', filters: { must: ['accommodation'] } });
   assert.equal(f.results.length, all.results.length - 1); assert.ok(f.hidden === 1 && f.filtered === true);
   assert.ok(f.results.every(r => r.opp_id !== a.id));
   await core.updateOpp(a.id, { details: { logistics: { accommodation: true } } });
   assert.equal((await core.listOpps()).find(o => o.id === a.id).details.logistics.accommodation, true);
 });
 test('analyze returns details for the review dialog', () => {
-  const r = aiesec.analyze({ text: PAGE, url: 'https://aiesec.org/opportunity/global-teacher/1', product: 'GTa' });
+  const r = aiesec.analyze({ text: PAGE, url: 'https://aiesec.org/opportunity/global-teacher/1', product: 'GTe' });
   assert.equal(r.fields.details.logistics.accommodation, true); assert.equal(r.fields.country, 'Egypt');
 });

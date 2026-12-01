@@ -19,7 +19,7 @@ const PROFILES = [
   { interest: 'Volunteering Internship', field: 'Environmental science', cv: 'Environmental science student. Volunteer in beach clean-ups, project management, event organization, teamwork, leadership of an eco club.' },
   { interest: 'Volunteering Internship', field: 'Business administration', cv: '' },
 ];
-const PROD = { 'Professional Internship': 'GTe', 'Teaching Internship': 'GTa', 'Volunteering Internship': 'GV' };
+const PROD = { 'Professional Internship': 'GTa', 'Teaching Internship': 'GTe', 'Volunteering Internship': 'GV' };
 const REG = ['Europe', 'Asia', 'South America', 'Egypt', 'Other', 'Anywhere'];
 const DUR = ['1–3 months', '3–6 months', '6–12 months', 'Flexible'];
 const MOT = ['Professional development', 'Gaining international work experience', 'Improving my language skills', 'Discovering new cultures', 'Building an international network', 'Personal growth and independence'];
@@ -39,7 +39,7 @@ const REF = ['Instagram / Social Media', 'Instagram / Social Media', 'University
     if (age > 3 * DAY && status === 'pending_email') status = Math.random() < 0.6 ? 'expired' : 'pending_email';
     if (age < 2 * DAY && !['pending_email'].includes(status)) status = pick(['assigned', 'contacted']);
     const verified = !['pending_email', 'expired'].includes(status) ? created + (0.2 + Math.random() * 18) * H : null;
-    const dept = { GV: 'oGV', GTa: 'oGTa', GTe: 'oGTe' }[PROD[p.interest]];
+    const dept = { GV: 'oGV', GTe: 'oGTe', GTa: 'oGTa' }[PROD[p.interest]];
     const mem = verified ? pick(prod.filter(m => m.dept_id === dept)) : null;
     const f = pick(FIRST), l = pick(LAST), referral = guidedMode ? pick(['University Event', 'AIESEC Member']) : pick(REF);
     const regions = Math.random() < 0.2 ? ['Anywhere'] : [...new Set([pick(REG.slice(0, 5)), pick(REG.slice(0, 5))])];
@@ -52,11 +52,11 @@ const REF = ['Instagram / Social Media', 'Instagram / Social Media', 'University
   }
 
   const O = [
-    ['Software Developer Intern', 'GTe', 'Germany', 'Berlin', 6, 'Python, Django, SQL, web development, Git', 4], ['Frontend Developer Intern', 'GTe', 'Portugal', 'Lisbon', 4, 'JavaScript, React, UI/UX, web development', 3],
-    ['Data Analyst Intern', 'GTe', 'Poland', 'Warsaw', 6, 'Python, SQL, Power BI, data analysis', 2], ['Digital Marketing Intern', 'GTe', 'Egypt', 'Cairo', 3, 'social media, content creation, SEO, digital marketing', 5],
-    ['Finance Assistant', 'GTe', 'Turkey', 'Istanbul', 6, 'accounting, Excel, financial analysis', 2], ['Business Development Intern', 'GTe', 'Vietnam', 'Ho Chi Minh City', 6, 'sales, communication, English', 3],
-    ['English Teacher', 'GTa', 'Egypt', 'Alexandria', 3, 'teaching English, lesson planning, public speaking', 6], ['French Teaching Assistant', 'GTa', 'Brazil', 'Sao Paulo', 6, 'French, teaching, classroom management', 2],
-    ['Primary School English Teacher', 'GTa', 'Indonesia', 'Jakarta', 4, 'English teaching, children, lesson planning', 4], ['Language Tutor', 'GTa', 'Romania', 'Cluj', 3, 'teaching, English, French', 3],
+    ['Software Developer Intern', 'GTa', 'Germany', 'Berlin', 6, 'Python, Django, SQL, web development, Git', 4], ['Frontend Developer Intern', 'GTa', 'Portugal', 'Lisbon', 4, 'JavaScript, React, UI/UX, web development', 3],
+    ['Data Analyst Intern', 'GTa', 'Poland', 'Warsaw', 6, 'Python, SQL, Power BI, data analysis', 2], ['Digital Marketing Intern', 'GTa', 'Egypt', 'Cairo', 3, 'social media, content creation, SEO, digital marketing', 5],
+    ['Finance Assistant', 'GTa', 'Turkey', 'Istanbul', 6, 'accounting, Excel, financial analysis', 2], ['Business Development Intern', 'GTa', 'Vietnam', 'Ho Chi Minh City', 6, 'sales, communication, English', 3],
+    ['English Teacher', 'GTe', 'Egypt', 'Alexandria', 3, 'teaching English, lesson planning, public speaking', 6], ['French Teaching Assistant', 'GTe', 'Brazil', 'Sao Paulo', 6, 'French, teaching, classroom management', 2],
+    ['Primary School English Teacher', 'GTe', 'Indonesia', 'Jakarta', 4, 'English teaching, children, lesson planning', 4], ['Language Tutor', 'GTe', 'Romania', 'Cluj', 3, 'teaching, English, French', 3],
     ['Climate Action Project', 'GV', 'Colombia', 'Bogota', 1.5, 'project management, teamwork, environment', 8], ['Youth Education Project', 'GV', 'Kenya', 'Nairobi', 1.5, 'teaching, teamwork, leadership', 6],
     ['Beach Cleanup & Awareness', 'GV', 'Sri Lanka', 'Colombo', 2, 'event organization, environment, teamwork', 5], ['Women Empowerment Project', 'GV', 'India', 'Pune', 1.5, 'leadership, communication, teamwork', 4],
   ];

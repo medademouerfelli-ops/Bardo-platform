@@ -4,7 +4,7 @@ const TMS = { tab: 'overview', month: (() => { const d = new Date(); return new 
 const TABS = [['overview', 'Overview'], ['members', 'Members'], ['building', 'LC building'], ['notices', 'Surveys & notices'], ['leadership', 'Leadership'], ['calendar', 'Calendar']];
 const MST = { active: 'bg-emerald-100 text-emerald-900', at_risk: 'bg-amber-100 text-amber-900', on_leave: 'bg-gray-200 text-gray-700', alumni: 'bg-sky-100 text-sky-900' };
 const dtl = ms => { const d = new Date(ms); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16) };
-const dl = ms => { const d = new Date(ms); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10) };
+const dl = ms => { let d = new Date(/^\d+$/.test(String(ms)) ? Number(ms) : ms); if (isNaN(d)) d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10) };
 const fmtDT = ms => new Date(ms).toLocaleString([], { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 const fmtT = ms => new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 const opt = (obj, sel) => Object.entries(obj).map(([k, v]) => `<option value="${k}"${k === sel ? ' selected' : ''}>${esc(v)}</option>`).join('');

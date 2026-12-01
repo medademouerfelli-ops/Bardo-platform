@@ -8,7 +8,7 @@ Fill these in a spreadsheet (Excel, Google Sheets, Numbers), export as **CSV**, 
 | Column | Rules |
 |---|---|
 | title | At least 3 characters. |
-| product | `GV` (volunteering), `GTa` (teaching) or `GTe` (professional). |
+| product | `GV` (volunteering), `GTe` (teaching) or `GTa` (professional). |
 | country | English name, for example Portugal. It decides the region (Europe, Asia, South America, Egypt, or Other). |
 | city | Optional. |
 | duration_months | A number above 0 and up to 24, for example 1.5 or 6. |
@@ -30,7 +30,7 @@ Python, JavaScript, Web development, Java, C / C++, C# / .NET, Mobile developmen
 | name | At least 2 characters. |
 | email | A real address. Assignment emails are sent here. |
 | role | `product` (works an applicant after confirmation) or `am` (attraction manager, gets a personal form link). |
-| dept_id | Required for `product`: `oGV`, `oGTa` or `oGTe`. Leave empty for `am`. |
+| dept_id | Required for `product`: `oGV`, `oGTe` or `oGTa`. Leave empty for `am`. |
 | capacity | How many applicants the person can handle at once (1 to 50). Ignored for `am`. |
 
 Up to 100 rows per import. Tick **Pause all current members first** to replace the example team; paused people can be resumed later. Then set each department's email under **Teams**.

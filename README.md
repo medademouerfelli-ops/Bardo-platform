@@ -13,7 +13,7 @@ One site from the first form to the realized exchange.
 ## How it flows
 1. The student fills the form (same questions as the Tally form). Guided forms also capture the member and the 1–5 rating of the explanation. A CV can be pasted or uploaded (PDF/DOCX are read in the browser).
 2. Email is validated (syntax, disposable domains, domain lookup), the student is saved as **Awaiting email** and gets a 48 h confirmation link.
-3. On confirmation the student is routed by the opportunity type chosen: Professional → **oGTe**, Teaching → **oGTa**, Volunteering → **oGV**, then to the member of that product with the most free capacity. The member (department in copy) and the student are emailed.
+3. On confirmation the student is routed by the opportunity type chosen: Professional → **oGTa**, Teaching → **oGTe**, Volunteering → **oGV**, then to the member of that product with the most free capacity. The member (department in copy) and the student are emailed.
 4. **Matching** (dashboard → Matching): give an opportunity, get the ranked CVs; give a CV, get the ranked opportunities. Scores use skills found in the CV, field, product, region, duration and start date, and each result shows why.
 5. The committee moves each applicant through Contacted → Applied → Interview → Matched → Approved → Realized. The dashboard shows where applicants are lost, which products lack opportunities, and how each Attraction Manager and channel performs.
 
@@ -80,7 +80,7 @@ Rules: changes made in Bardo are sent first, then Google's changes come back. If
 - Reminders run in the daily job (Automations). **Remind now** sends one immediately. Without `RESEND_API_KEY` emails stay in the Email outbox.
 
 ## Opportunities from an aiesec.org link
-Matching → "I have an opportunity" → paste a link like `https://aiesec.org/opportunity/global-teacher/1332209` → **Read and find CVs**. Bardo reads the page (structured data first, then the visible text), saves it as an opportunity (product comes from the link: global-teacher = GTa, global-talent = GTe, global-volunteer = GV), and ranks the CVs.
+Matching → "I have an opportunity" → paste a link like `https://aiesec.org/opportunity/global-teacher/1332209` → **Read and find CVs**. Bardo reads the page (structured data first, then the visible text), saves it as an opportunity (product comes from the link: global-teacher = GTe, global-talent = GTa, global-volunteer = GV), and ranks the CVs.
 - If the page does not state the duration or start date, Bardo assumes 3 months (1.5 for GV) and 30 days from now, and says so. If the title, product or country is unclear, a form opens to complete them.
 - If aiesec.org blocks the server or needs a login, Bardo asks you to paste the page text instead, and works from that.
 - Only `https://aiesec.org` opportunity links are read.
