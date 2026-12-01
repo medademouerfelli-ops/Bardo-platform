@@ -59,6 +59,11 @@ Expire unconfirmed links after 48 h · remind applicants who have not confirmed 
 
 Declaring an activity adds it to the calendar. Marking it done with attendance feeds each member's participation rate. Bardo flags members who are at risk, under 50% participation (3+ records), unfinished onboarding after 30 days, or without a review after 60 days.
 
+### Connecting the LC Google Calendar
+**Quickest, read-only:** in Google Calendar open the LC calendar → Settings and sharing → Integrate calendar → copy the **Secret address in iCal format** → add it in Vercel as `GOOGLE_ICAL_URL` and redeploy. Bardo shows the calendar, including repeating meetings. Events made in Bardo stay in Bardo.
+
+**Two-way:** follow the steps below. `GOOGLE_CALENDAR_ID` can be the address, a Google Calendar link, or the code after `cid=`. `GOOGLE_SERVICE_ACCOUNT_JSON` can be the file as is, in quotes, or base64. In TM Corner → Calendar press **Test connection**: it checks the key, the calendar, the sharing and writing, and says what to fix. Repeating Google events now appear once per occurrence.
+
 ### Connecting Google Calendar (two-way)
 1. Google Cloud Console: create a project, enable **Google Calendar API**.
 2. Create a **service account**, then add a **JSON key**. Download it.
@@ -68,12 +73,21 @@ Declaring an activity adds it to the calendar. Marking it done with attendance f
 
 Rules: changes made in Bardo are sent first, then Google's changes come back. If both changed, the later change wins. Recurring Google events are read-only in Bardo. Activity events are edited in LC building (a change made in Google is copied to the activity). Sync runs on Sync now, when the Calendar tab opens (if the last sync is over 2 minutes old), after each change, and daily at 07:00 UTC. A failed push stays pending and is retried.
 
+## Surveys and notices (TM Corner → Surveys & notices)
+- **National Membership Survey:** paste the survey link, choose who gets it and the closing date. Members get the NMS message with a personal link. Bardo records who finished (members confirm with the link in the email, you tick them, or you paste the respondents) and **reminds everyone who has not** every few days, up to a maximum, with a last call before it closes. Bardo never sees the answers.
+- **Announcements:** email all members, one team, or members at risk.
+- **Activity reminders:** invited members get an email 3 days before a mandatory activity and the day before any activity. Declaring an activity can email them at once.
+- Reminders run in the daily job (Automations). **Remind now** sends one immediately. Without `RESEND_API_KEY` emails stay in the Email outbox.
+
 ## Opportunities from an aiesec.org link
 Matching → "I have an opportunity" → paste a link like `https://aiesec.org/opportunity/global-teacher/1332209` → **Read and find CVs**. Bardo reads the page (structured data first, then the visible text), saves it as an opportunity (product comes from the link: global-teacher = GTa, global-talent = GTe, global-volunteer = GV), and ranks the CVs.
 - If the page does not state the duration or start date, Bardo assumes 3 months (1.5 for GV) and 30 days from now, and says so. If the title, product or country is unclear, a form opens to complete them.
 - If aiesec.org blocks the server or needs a login, Bardo asks you to paste the page text instead, and works from that.
 - Only `https://aiesec.org` opportunity links are read.
 - **CV to opportunities:** Bardo ranks the opportunities saved in it. aiesec.org has no public search Bardo can call, so the CV result shows the CV's keywords and a button to open aiesec.org search. Paste any listing you like into "I have an opportunity" to see how well the CV fits.
+
+## Matching filters
+Each opportunity keeps the **studies wanted, languages and logistics** (accommodation, meals, airport pickup, stipend, visa support, insurance, certificate, remote). Bardo reads them from the aiesec.org page or the description; check them with **Details** on the Opportunities list. In Matching → CV → opportunities the **Filter** panel keeps only what you need (product, destination, duration, start dates, studies, language, must-include items, deadline) and you can save a filter set. An opportunity that says “no” to something you require is always hidden. One that says nothing is kept unless you choose to hide it. A matching background raises the score a little, a clear mismatch lowers it.
 
 ## Who manages new applicants
 Teams → each department card → **New applicants go to**: the least busy member (automatic, default), nobody yet (you assign them in the Pipeline), or always one named member. If that person is paused, Bardo falls back to balancing. Pipeline → filter "No manager yet" lists applicants waiting.

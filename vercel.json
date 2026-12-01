@@ -12,6 +12,10 @@
       "destination": "/api"
     },
     {
+      "source": "/nms/:token",
+      "destination": "/api"
+    },
+    {
       "source": "/api/:path*",
       "destination": "/api"
     }
@@ -24,7 +28,7 @@
   ],
   "functions": {
     "api/index.js": {
-      "maxDuration": 30
+      "maxDuration": 60
     }
   }
 }

@@ -4,7 +4,7 @@ const LK = { q: '', cat: '' };
 const TM_CAL = 'https://calendar.google.com/calendar/u/0/r?cid=Y18yNzU4NWU4NGJiOTEzMTc0ODQyODg4MDE3MmFmNmE1NzIwZTg0NzE5ZTJkN2ZiMjBlOTY3OTY2MjFjNDNhYzRjQGdyb3VwLmNhbGVuZGFyLmdvb2dsZS5jb20';
 const host = u => { try { return new URL(u).hostname.replace(/^www\./, '') } catch { return u } };
 V.links = async () => {
-  const el = $('#v-links'); if (!el.innerHTML) el.innerHTML = head('Links', '', '') + '<p class="text-sm text-outline">Loading…</p>';
+  const el = $('#v-links'); if (!el.innerHTML) el.innerHTML = head('Links', '', '') + skeleton(3);
   const d = await api('/api/links'), all = d.items, cats = d.categories; LK.cats = cats; LK.items = all;
   const q = LK.q.toLowerCase(), rows = all.filter(l => (!LK.cat || l.category === LK.cat) && (!q || (l.title + ' ' + l.url + ' ' + (l.notes || '')).toLowerCase().includes(q)));
   const item = l => `<div class="card p-4 flex items-start gap-3"><div class="w-10 h-10 rounded-lg bg-primary-fixed text-on-primary-fixed grid place-items-center flex-none"><span class="ms">${l.pinned ? 'push_pin' : 'link'}</span></div>

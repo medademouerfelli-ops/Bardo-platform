@@ -16,6 +16,7 @@ const mock = http.createServer(async (req, res) => {
   }
   if (req.headers.authorization !== 'Bearer tok') return out(401, { error: { message: 'no auth' } });
   if (G.fail) { G.fail--; return out(500, { error: { message: 'backend error' } }); }
+  if (u.pathname === '/calendars/cal%40x') return out(200, { id: 'cal@x' });
   const m = u.pathname.match(/^\/calendars\/cal%40x\/events(?:\/(.+))?$/); if (!m) return out(404, { error: { message: 'nope' } });
   const id = m[1] && decodeURIComponent(m[1]); G.calls.push(req.method + ' ' + (id ? 'one' : 'all'));
   const body = raw ? JSON.parse(raw) : {};
@@ -157,6 +158,14 @@ test('TM Corner: attendance, participation signals, onboarding and leadership re
   const o = await tm.overview(); assert.ok(o.counts.total >= 4); assert.equal(o.avgParticipation, 33); assert.ok(o.alerts.some(x => x.name === 'Bilel'));
 });
 
+test('connection test: passes, and says what to fix when the calendar is not shared or the id is a cid code', async () => {
+  connect(); gcal.resetTokenCache();
+  let d = await cal.diagnose(); assert.equal(d.ok, true, JSON.stringify(d.steps)); assert.deepEqual(d.steps.map(x => x.name), ['Google key', 'Calendar address', 'Google sign-in', 'Calendar is shared', 'Can edit events']);
+  assert.equal([...G.events.values()].filter(e => /connection test/.test(e.summary || '') && e.status !== 'cancelled').length, 0, 'the test event is removed again');
+  const keep = process.env.GOOGLE_CALENDAR_ID; process.env.GOOGLE_CALENDAR_ID = Buffer.from('other@group.calendar.google.com').toString('base64').replace(/=+$/, '');
+  d = await cal.diagnose(); assert.equal(d.ok, false); const bad = d.steps.find(x => !x.ok); assert.equal(bad.name, 'Calendar is shared'); assert.match(bad.fix, /bot@test\.iam\.gserviceaccount\.com/); assert.match(d.steps[1].detail, /other@group\.calendar\.google\.com/);
+  process.env.GOOGLE_CALENDAR_ID = keep; const k2 = process.env.GOOGLE_SERVICE_ACCOUNT_JSON; delete process.env.GOOGLE_SERVICE_ACCOUNT_JSON; d = await cal.diagnose(); assert.equal(d.steps[0].ok, false); assert.match(d.steps[0].fix, /GOOGLE_SERVICE_ACCOUNT_JSON/); process.env.GOOGLE_SERVICE_ACCOUNT_JSON = k2;
+});
 test('API routes for TM Corner and calendar', async () => {
   process.env.ADMIN_KEY = 'k'; const server = require('../server'); await new Promise(r => server.listen(0, r)); const base = 'http://localhost:' + server.address().port;
   const K = { 'X-Admin-Key': 'k', 'Content-Type': 'application/json' }, call = async (m, p, b, h = K) => { const r = await fetch(base + p, { method: m, headers: h, body: b ? JSON.stringify(b) : undefined }); return { s: r.status, j: await r.json().catch(() => null) }; };

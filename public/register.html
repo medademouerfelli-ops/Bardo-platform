@@ -98,8 +98,9 @@
     <section class="step" data-step="4">
       <h2 class="font-display font-bold text-2xl tracking-tight mb-1">Referral and final information</h2>
       <p class="text-on-surface-variant text-sm mb-6">Last step before we send your confirmation email.</p>
-      <fieldset><legend class="l">How did you hear about us?</legend><div id="g-referral" class="grid sm:grid-cols-2 gap-2"></div><div class="err" data-for="referral"></div></fieldset>
-      <div id="w-member" class="mt-5 hidden"><label class="l" for="member_name">Name of the AIESEC member who referred you</label><input class="f" id="member_name" name="member_name" list="ams"><div class="err" data-for="member_name"></div></div>
+      <fieldset><legend class="l">Where are you filling in this form?</legend><div id="g-mode" class="grid sm:grid-cols-2 gap-2"></div><div class="err" data-for="mode"></div></fieldset>
+      <div id="w-member" class="mt-5 hidden"><label class="l" for="member_name">Name of the AIESEC member helping you</label><input class="f" id="member_name" name="member_name" list="ams" autocomplete="off"><div class="err" data-for="member_name"></div></div>
+      <fieldset class="mt-6"><legend class="l">How did you hear about us?</legend><div id="g-referral" class="grid sm:grid-cols-2 gap-2"></div><div class="err" data-for="referral"></div></fieldset>
       <div id="w-feedback" class="hidden">
         <fieldset class="mt-6"><legend class="l">Did you clearly understand the explanation provided by your Attraction Manager?</legend><div id="g-understood" class="grid sm:grid-cols-3 gap-2"></div><div class="err" data-for="understood"></div></fieldset>
         <fieldset class="mt-6"><legend class="l">How would you rate your experience with your Attraction Manager so far?</legend><div id="stars" role="radiogroup" aria-label="Rating from 1 to 5 stars" class="flex"></div><div class="err" data-for="rating"></div></fieldset>
@@ -136,11 +137,12 @@ const OPT={
  event:[['Yes','Yes'],['No','No'],['Maybe','Maybe']],
  join:[['Yes',"Yes! I'd love to become a member."],['Maybe',"Maybe, I'd like to learn more."],['No','Not at the moment.']],
  referral:['Instagram / Social Media','University Event','Friend','AIESEC Member','Other'].map(v=>[v,v]),
+ mode:[['guided','At a university, with an AIESEC member'],['online','Online, on my own']],
  understood:[['Yes','Yes'],['Partially','Partially'],['No','No']]};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function group(id,name,list,type='radio'){$(id).innerHTML=list.map(([v,l])=>`<label class="opt ${type==='checkbox'?'cb':''}"><input type="${type}" name="${name}" value="${esc(v)}"><span>${esc(l)}</span></label>`).join('')}
 group('#g-year','year_of_study',OPT.year);group('#g-interest','interest',OPT.interest);group('#g-regions','regions',OPT.regions,'checkbox');group('#g-duration','duration',OPT.duration);group('#g-motivation','motivation',OPT.motivation);
-group('#g-event','event_interest',OPT.event);group('#g-join','join_interest',OPT.join);group('#g-referral','referral',OPT.referral);group('#g-understood','understood',OPT.understood);
+group('#g-event','event_interest',OPT.event);group('#g-join','join_interest',OPT.join);group('#g-referral','referral',OPT.referral);group('#g-mode','mode',OPT.mode);group('#g-understood','understood',OPT.understood);
 let rating=0;$('#stars').innerHTML=[1,2,3,4,5].map(n=>`<button type="button" class="star" role="radio" aria-checked="false" aria-label="${n} star${n>1?'s':''}" data-n="${n}">★</button>`).join('');
 function paintStars(){$$('.star').forEach(s=>{const on=+s.dataset.n<=rating;s.classList.toggle('on',on);s.setAttribute('aria-checked',+s.dataset.n===rating)})}
 $('#stars').onclick=e=>{const b=e.target.closest('.star');if(b){rating=+b.dataset.n;paintStars();setErr('rating')}};
@@ -154,7 +156,7 @@ function paint(n){$('#mobile-progress').classList.toggle('hidden',n>=5);$('#mobi
 paint(0);
 function setErr(k,m){const e=$(`[data-for=${k}]`);if(e)e.textContent=m||'';const i=form.elements[k];if(i&&i.setAttribute&&!i.length)i.setAttribute('aria-invalid',m?'true':'false')}
 const val=k=>form.elements[k].value, regions=()=>$$('input[name=regions]:checked').map(x=>x.value);
-const guidedNow=()=>!!guidedAm||['University Event','AIESEC Member'].includes(val('referral'));
+const guidedNow=()=>!!guidedAm||val('mode')==='guided';
 const RULES={first_name:()=>val('first_name').trim().length<2&&'Enter your first name.',last_name:()=>val('last_name').trim().length<2&&'Enter your last name.',
  email:()=>!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('email').trim())&&'Enter a valid email address, like name@university.tn.',
  phone:()=>!/^\+?\d{8,15}$/.test(val('phone').replace(/[^\d+]/g,''))&&'Enter a phone number with country code, like +216 20 123 456.',
@@ -162,22 +164,22 @@ const RULES={first_name:()=>val('first_name').trim().length<2&&'Enter your first
  interest:()=>!val('interest')&&'Choose the type of opportunity you want.',regions:()=>!regions().length&&'Choose at least one destination.',start_date:()=>!val('start_date')&&'Select your earliest possible start date.',
  duration:()=>!val('duration')&&'Choose how long you want to go for.',motivation:()=>!val('motivation')&&'Choose your main motivation.',
  event_interest:()=>!val('event_interest')&&'Tell us if you want to attend the event.',join_interest:()=>!val('join_interest')&&'Tell us if you want to join the team.',
- referral:()=>!val('referral')&&'Tell us how you heard about AIESEC.',member_name:()=>!guidedAm&&val('referral')==='AIESEC Member'&&val('member_name').trim().length<2&&'Enter the name of the AIESEC member.',
+ referral:()=>!val('referral')&&'Tell us how you heard about AIESEC.',mode:()=>!guidedAm&&!val('mode')&&'Tell us where you are filling in this form.',member_name:()=>!guidedAm&&val('mode')==='guided'&&val('member_name').trim().length<2&&'Enter the name of the AIESEC member helping you.',
  understood:()=>guidedNow()&&!val('understood')&&'Tell us if the explanation was clear.',rating:()=>guidedNow()&&!rating&&'Rate your experience from 1 to 5.',consent:()=>!form.consent.checked&&'Accept the data policy to continue.'};
-const STEPS=[['first_name','last_name','email','phone','university','field','year_of_study'],['interest','regions','start_date','duration','motivation'],['event_interest','join_interest'],[],['referral','member_name','understood','rating','consent']];
+const STEPS=[['first_name','last_name','email','phone','university','field','year_of_study'],['interest','regions','start_date','duration','motivation'],['event_interest','join_interest'],[],['mode','member_name','referral','understood','rating','consent']];
 function check(keys){let ok=true,first;keys.forEach(k=>{const m=RULES[k]();setErr(k,m||'');if(m){ok=false;first=first||k}});if(first){const el=form.elements[first];if(el&&el.focus&&!el.length)el.focus();else document.querySelector(`[data-for=${first}]`)?.scrollIntoView({block:'center'})}return ok}
 $$('.f').forEach(i=>i.addEventListener('blur',()=>{const r=RULES[i.name];if(r&&i.value)setErr(i.name,r()||'')}));
 form.addEventListener('change',e=>{if(e.target.name==='regions'&&e.target.value==='Anywhere'&&e.target.checked)$$('input[name=regions]').forEach(x=>{if(x.value!=='Anywhere')x.checked=false});
  else if(e.target.name==='regions'&&e.target.checked)$$('input[name=regions][value=Anywhere]').forEach(x=>x.checked=false);
- if(RULES[e.target.name]&&e.target.type!=='file')setErr(e.target.name,'');if(e.target.name==='referral')sync()});
-function sync(){const r=val('referral');$('#w-member').classList.toggle('hidden',guidedAm||r!=='AIESEC Member');$('#w-feedback').classList.toggle('hidden',!guidedNow())}
+ if(RULES[e.target.name]&&e.target.type!=='file')setErr(e.target.name,'');if(e.target.name==='referral'||e.target.name==='mode')sync()});
+function sync(){$('#w-member').classList.toggle('hidden',!!guidedAm||val('mode')!=='guided');$('#w-feedback').classList.toggle('hidden',!guidedNow())}
 $$('[data-next]').forEach(b=>b.onclick=()=>check(STEPS[step])&&show(step+1));$$('[data-back]').forEach(b=>b.onclick=()=>show(step-1));
 const d=new Date();form.start_date.min=d.toISOString().slice(0,10);
 
 // guided mode: /apply?am=ahmed   campaign tracking: /apply?src=ig-post-3
 fetch('/api/public/config').then(r=>r.json()).then(c=>{$('#ams').innerHTML=c.ams.map(a=>`<option value="${esc(a.name)}">`).join('');
  const am=c.ams.find(a=>a.code===AM);if(am){guidedAm=am;$('#guided').classList.remove('hidden');$('#guided').innerHTML=`You are filling this form with <b>${esc(am.name)}</b> from AIESEC Bardo.`;$('#again').classList.remove('hidden');
-  const r=form.querySelector('input[name=referral][value="University Event"]');if(r)r.checked=true;sync()}
+  const r=form.querySelector('input[name=referral][value="University Event"]');if(r)r.checked=true;const m=form.querySelector('input[name=mode][value=guided]');if(m)m.checked=true;$('#g-mode').closest('fieldset').classList.add('hidden');sync()}
 }).catch(()=>{});
 if(!AM&&/^(ig|insta)/i.test(SRC)){const r=form.querySelector('input[name=referral][value="Instagram / Social Media"]');if(r)r.checked=true;sync()}
 
@@ -197,7 +199,7 @@ $('#cv_file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const st
 form.onsubmit=async e=>{e.preventDefault();if(!check(STEPS[4]))return;
  const b=$('#submit');b.disabled=true;b.textContent='Sending…';
  const data={};new FormData(form).forEach((v,k)=>{if(k!=='regions')data[k]=v});data.regions=regions();data.consent=form.consent.checked;data.rating=rating||null;data.am=AM;data.campaign=SRC;
- if(!guidedNow()){data.understood='';data.rating=null}
+ data.mode=guidedAm?'guided':val('mode');if(!guidedNow()){data.understood='';data.rating=null;data.member_name=''}
  try{const r=await fetch('/api/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const j=await r.json();
   if(r.ok){$('#done-email').textContent=data.email;$('#done-ref').textContent=j.ref||'';show(5)}
   else if(j.errors){let first=99;Object.entries(j.errors).forEach(([k,m])=>{setErr(k,m);STEPS.forEach((ks,i)=>{if(ks.includes(k)&&i<first)first=i})});show(first===99?4:first)}

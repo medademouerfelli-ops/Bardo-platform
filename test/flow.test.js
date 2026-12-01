@@ -57,7 +57,7 @@ test('status, cv, account, reassign, team', async () => {
   const am = await call('POST', '/api/team/member', { name: 'Nour Ben Ali', email: 'nour@x.tn', role: 'am' }); assert.equal(am.j.code, 'nour');
 });
 test('automations', async () => {
-  const a = (await call('GET', '/api/automations')).j; assert.equal(a.items.length, 6);
+  const a = (await call('GET', '/api/automations')).j; assert.equal(a.items.length, 8);
   for (const i of a.items) { const r = await call('POST', `/api/automations/${i.id}/run`); assert.equal(r.s, 200, i.id); }
   assert.equal((await call('GET', '/api/cron/daily', null, {})).s, 401); assert.equal((await call('GET', '/api/cron/daily')).s, 200);
 });

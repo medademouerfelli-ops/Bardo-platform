@@ -1,6 +1,6 @@
 'use strict';
 // Bardo dashboard, part 1: core, dashboard, attraction, pipeline, applicant drawer
-const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const store = { get: k => { try { return sessionStorage.getItem(k) } catch { return null } }, set: (k, v) => { try { sessionStorage.setItem(k, v) } catch {} } };
 let KEY = store.get('bardo_key') || '', S = null, EPS = [], OPPS = [], TEAM = { departments: [], members: [] }, cur = 'dash';
@@ -29,6 +29,7 @@ const fail = e => { if (e.auth) return; toast(e.message || 'Something went wrong
 async function load(quiet) {
   try {
     [S, EPS, OPPS, TEAM] = await Promise.all([api('/api/stats'), api('/api/eps'), api('/api/opps'), api('/api/team')]);
+    if (!META.LOGISTICS) { try { META = await api('/api/meta') } catch { /* the lists stay empty; the next refresh tries again */ } }
     $('#gate').style.display = 'none'; $$('.navcount').forEach(x => x.textContent = S.total); $('#updated').textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     render();
   } catch (e) { if (e.auth) { $('#gate').style.display = 'grid'; $('#gate-err').textContent = KEY ? 'That key is not correct. Check it and try again.' : ''; } else if (!quiet) { $('#gate').style.display = 'none'; toast(e.message) } }
@@ -56,7 +57,8 @@ $('#scrim').onclick = () => closeEp(); document.addEventListener('keydown', e =>
 
 // ---------- shared pieces ----------
 const bar = (name, a, tot, col, extra = '') => `<div><div class="flex justify-between text-sm gap-2"><span class="font-semibold truncate">${esc(name)}</span><span class="shrink-0"><b>${a}</b>${extra ? ` <span class="text-outline text-xs">${extra}</span>` : ''}</span></div><div class="h-2 mt-1 rounded-full bg-surface-container-high overflow-hidden"><div class="h-2 rounded-full ${col}" style="width:${tot ? Math.min(100, a / tot * 100) : 0}%"></div></div></div>`;
-const empty = t => `<p class="text-sm text-outline py-2">${t}</p>`;
+const empty = (t, icon = 'inbox') => `<div class="empty"><span class="ms" aria-hidden="true">${icon}</span><p>${t}</p></div>`;
+const skeleton = (rows = 4) => `<div class="space-y-3 pt-4" aria-busy="true" aria-label="Loading"><div class="sk" style="height:84px"></div>${Array.from({ length: rows }, () => '<div class="sk" style="height:52px"></div>').join('')}</div>`;
 const kpi = (label, val, sub, color) => `<div class="card p-5 relative overflow-hidden"><div class="absolute top-0 left-0 h-1 w-full ${color}"></div><div class="text-xs font-semibold text-secondary">${label}</div><div class="font-display font-extrabold text-4xl tracking-tight mt-2">${val}</div><div class="text-xs text-on-surface-variant mt-1">${sub}</div></div>`;
 const head = (t, sub, right = '') => `<div class="flex flex-wrap items-end justify-between gap-3"><div><h1 class="font-display font-extrabold text-2xl sm:text-3xl tracking-tight">${t}</h1>${sub ? `<p class="text-on-surface-variant text-sm mt-1 max-w-3xl">${sub}</p>` : ''}</div>${right}</div>`;
 const legend = items => `<div class="flex gap-4 text-xs text-secondary mb-2 flex-wrap">${items.map(([c, t]) => `<span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm" style="background:${c}"></span>${t}</span>`).join('')}</div>`;
@@ -103,11 +105,14 @@ V.dash = () => {
 A.alert = a => { const f = a.dataset.f; PF = { status: '', product: '', lead: '', mode: '' }; if (f === 'nocv' || f === 'nomgr') PF.lead = f; else PF.status = f; go('pipeline') };
 
 // ---------- attraction ----------
-V.attraction = () => {
-  const s = S, c = s.channels, tot = s.total, mode = c.mode;
+let AMODE = '';
+A.amode = a => { AMODE = a.dataset.m; V.attraction() };
+V.attraction = async () => {
+  const s = AMODE ? await api('/api/stats?mode=' + AMODE) : S, c = s.channels, tot = s.total, mode = S.channels.mode;
+  const seg = `<div class="flex rounded-lg bg-surface-container p-1 gap-1" role="group" aria-label="Show applicants captured">${[['', 'All'], ['guided', 'At university'], ['online', 'Online']].map(([k, n]) => `<button class="px-3 py-1.5 rounded-md text-sm font-semibold ${AMODE === k ? 'bg-white shadow-sm text-primary' : 'text-on-surface-variant'}" aria-pressed="${AMODE === k}" data-act="amode" data-m="${k}">${n}</button>`).join('')}</div>`;
   const modeCard = m => `<div class="card p-5"><div class="text-xs font-semibold text-secondary">${m.name}</div><div class="font-display font-extrabold text-4xl mt-2">${m.count}</div><div class="text-xs text-on-surface-variant mt-1">${pct(m.count ? m.confirmed / m.count : 0)} confirmed their email · ${m.realized} realized</div></div>`;
   const rows = s.ams.map(a => `<tr><td><b>${esc(a.name)}</b>${a.active ? '' : ' ' + pill('Inactive', 'bg-gray-200 text-gray-700')}</td><td>${a.count}</td><td>${a.count ? pct(a.confirmedRate) : '—'}</td><td>${a.understoodRate == null ? '—' : (a.understoodRate < .7 ? `<span class="text-tertiary-container font-bold">${pct(a.understoodRate)}</span>` : pct(a.understoodRate))}</td><td>${a.avgRating == null ? '—' : a.avgRating.toFixed(1) + ' ★'}</td><td>${a.realized}</td><td><button class="btn s sm" data-act="copylink" data-am="${esc(a.code)}">Copy link</button></td></tr>`).join('');
-  $('#v-attraction').innerHTML = `${head('Attraction', 'Where applicants come from, how well each attraction manager explains AIESEC, and which campuses and posts perform.')}
+  $('#v-attraction').innerHTML = `${head('Attraction', AMODE === 'guided' ? 'Applicants who filled the form at a university with an AIESEC member.' : AMODE === 'online' ? 'Applicants who filled the form online, for example from an Instagram post.' : 'Where applicants come from, how well each attraction manager explains AIESEC, and which campuses and posts perform.', seg)}
   <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-4">${modeCard(mode[0])}${modeCard(mode[1])}
    <div class="card p-5"><div class="text-xs font-semibold text-secondary">Want to join the team</div><div class="font-display font-extrabold text-4xl mt-2">${s.leads.join.yes}</div><div class="text-xs text-on-surface-variant mt-1">${s.leads.join.maybe} more said maybe · <button class="text-primary font-bold hover:underline" data-act="lead" data-l="join">Show</button></div></div>
    <div class="card p-5"><div class="text-xs font-semibold text-secondary">Want the Business and AI event</div><div class="font-display font-extrabold text-4xl mt-2">${s.leads.event.yes}</div><div class="text-xs text-on-surface-variant mt-1">${s.leads.event.maybe} more said maybe · <button class="text-primary font-bold hover:underline" data-act="lead" data-l="event">Show</button></div></div></div>
@@ -139,7 +144,7 @@ function filtered() {
 const sel = (id, opts, val) => `<select id="${id}" class="btn s" style="padding:0 8px">${opts.map(([v, l]) => `<option value="${esc(v)}" ${v === val ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
 V.pipeline = () => {
   const r = filtered();
-  $('#v-pipeline').innerHTML = `${head('Pipeline', `Showing ${r.length} of ${EPS.length}`, `<div class="flex gap-2 flex-wrap">${sel('f-status', [['', 'All statuses'], ...Object.entries(LABEL).map(([k, v]) => [k, `${v} (${S.status[k] || 0})`])], PF.status)}${sel('f-product', [['', 'All products'], ...Object.entries(PRODUCT).map(([k, v]) => [k, k + ' · ' + v])], PF.product)}${sel('f-mode', [['', 'Any source'], ['guided', 'Guided'], ['online', 'Online']], PF.mode)}${sel('f-lead', Object.entries(LEADS), PF.lead)}<button class="btn p" data-act="export"><span class="ms">file_download</span>Export CSV</button></div>`)}
+  $('#v-pipeline').innerHTML = `${head('Pipeline', `Showing ${r.length} of ${EPS.length}`, `<div class="flex gap-2 flex-wrap">${sel('f-status', [['', 'All statuses'], ...Object.entries(LABEL).map(([k, v]) => [k, `${v} (${S.status[k] || 0})`])], PF.status)}${sel('f-product', [['', 'All products'], ...Object.entries(PRODUCT).map(([k, v]) => [k, k + ' · ' + v])], PF.product)}${sel('f-mode', [['', 'Any source'], ['guided', 'Guided'], ['online', 'Online']], PF.mode)}${sel('f-lead', Object.entries(LEADS), PF.lead)}<button class="btn s" data-act="importapplicants"><span class="ms">upload_file</span>Import</button><button class="btn s" data-act="export"><span class="ms">file_download</span>Export</button><button class="btn p" data-act="addapplicant"><span class="ms">person_add</span>Add applicant</button></div>`)}
   <div class="card overflow-hidden"><div class="overflow-x-auto"><table class="w-full"><thead><tr><th style="width:36px"><input type="checkbox" id="pk-all" class="w-4 h-4 accent-[#005bb2]" aria-label="Select all shown"></th><th>Applicant</th><th>Wants</th><th>Source</th><th>Status</th><th>Manager</th><th>CV</th><th>Waiting</th></tr></thead><tbody>${r.slice(0, 300).map(e => { const late = e.status === 'assigned' && Date.now() - e.assigned_at > 864e5;
     return `<tr class="click" data-act="open" data-id="${e.id}" tabindex="0"><td data-act="noop" data-pass><input type="checkbox" class="pk w-4 h-4 accent-[#005bb2]" value="${e.id}" ${SEL.has(e.id) ? 'checked' : ''} aria-label="Select ${esc(e.first_name)} ${esc(e.last_name)}"></td><td><div class="font-semibold">${esc(e.first_name)} ${esc(e.last_name)}</div><div class="text-xs text-on-surface-variant">${esc(e.university)} · ${esc(e.email)}${e.email_check === 'domain_unverified' ? ' ' + pill('unchecked', 'bg-amber-100 text-amber-900') : ''}</div></td>
     <td><div class="font-semibold text-xs">${PRODUCT[e.product]}</div><div class="text-xs text-secondary">${esc((e.regions || '').split(',').join(', '))} · ${esc(e.duration)}</div></td>

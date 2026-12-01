@@ -38,3 +38,15 @@ It rewrites `public/styles.css`, which is committed, so Vercel needs no build st
 
 ## Done: TM Corner and Google Calendar
 TM Corner (members, EB activities, attendance, leadership reviews) and a two-way Google Calendar sync. Still open: real-Google check, recurring-event editing, Google push notifications (webhooks) instead of polling, per-team calendars.
+
+## Done in the latest round
+- Guided vs online applicants in Attraction, no attraction manager or rating asked online.
+- Add applicant and import CSV with CVs.
+- Opportunity filters: backgrounds, languages, logistics.
+- National Membership Survey tracking, automatic reminders, announcements, activity reminders.
+- Google Calendar: calendar id from a link, tolerant key, connection test, repeating events, read-only iCal option.
+
+## Ideas next
+- Shared saved filter sets for the whole team (today they are saved in the browser).
+- Read the NMS respondents automatically from the survey tool.
+- Real-Google check of repeating events with a large calendar.

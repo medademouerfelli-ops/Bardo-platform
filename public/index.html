@@ -26,7 +26,7 @@
  .chip.g{background:#d1fae5;color:#065f46}.chip.m{background:#eef1f6;color:#49607e}
  button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid #005bb2;outline-offset:2px}
  #drawer{transform:translateX(100%);transition:transform .25s}#drawer.on{transform:none}
- dialog{border:0;border-radius:16px;padding:0;max-width:560px;width:calc(100% - 32px);box-shadow:0 20px 60px #0004}dialog::backdrop{background:#0006}
+ dialog{margin:auto;border:0;border-radius:16px;padding:0;max-width:560px;width:calc(100% - 32px);box-shadow:0 20px 60px #0004}dialog::backdrop{background:#0006}
  @media (prefers-reduced-motion:reduce){#drawer,#mmenu{transition:none}}
  #mmenu{transform:translateX(-105%);transition:transform .22s;visibility:hidden}#mmenu.on{transform:none;visibility:visible}
  @media(max-width:1023px){aside#side{display:none}.lpad{padding-left:0!important}header#top{left:0!important;padding-top:env(safe-area-inset-top)}}
@@ -49,13 +49,26 @@
   table td:empty{display:none}table td[colspan]{display:block;text-align:center}
  }
  .view .flex.gap-2,.view .flex.gap-3{flex-wrap:wrap}
+ /* polish: numbers line up, pressed and disabled states, loading skeletons, dialog entrance, skip link */
+ td,th,.font-display{font-variant-numeric:tabular-nums}
+ .btn:active:not(:disabled){transform:translateY(1px)}.btn.p:active:not(:disabled){background:#003a73}.btn.s:active:not(:disabled){background:#cfe3fb}
+ .btn:disabled{cursor:not-allowed}
+ .in:hover:not(:focus){background:#e4eefc}.in::placeholder{color:#7a8aa0}.in[aria-invalid=true]{border-color:#ba1a1a}
+ .card{transition:box-shadow .15s}.card[data-act]:hover,button.card:hover{box-shadow:0 3px 12px rgba(0,60,140,.12)}
+ .empty{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:22px 12px;color:#6b7b90;font-size:13.5px}.empty .ms{font-size:30px;opacity:.55}
+ .sk{background:linear-gradient(90deg,#e6eefb 25%,#f3f7fe 50%,#e6eefb 75%);background-size:200% 100%;animation:sk 1.3s linear infinite;border-radius:8px}@keyframes sk{to{background-position:-200% 0}}
+ dialog[open]{animation:dlgin .18s ease-out}@keyframes dlgin{from{opacity:0;transform:translateY(10px)}}
+ @media(max-width:639px){dialog[open]{animation-name:sheetin}@keyframes sheetin{from{transform:translateY(40px);opacity:.4}}}
+ @media (prefers-reduced-motion:reduce){.sk,dialog[open]{animation:none}.btn,.card{transition:none}}
+ .skip{position:absolute;left:8px;top:-60px;z-index:200;background:#005bb2;color:#fff;padding:10px 14px;border-radius:8px;font-weight:600}.skip:focus{top:8px}
+ summary{cursor:pointer}summary:hover{color:#005bb2}
  #tabbar{display:none}
  @media(max-width:1023px){#tabbar{display:grid}main{padding-bottom:calc(72px + env(safe-area-inset-bottom))}}
  #tabbar{grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:45;background:#fffffff2;backdrop-filter:blur(12px);border-top:1px solid #dbeafb;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
  #tabbar button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;font-weight:600;color:#49607e;padding:4px 2px;border-radius:10px;min-height:48px}
  #tabbar button.on{color:#005bb2;background:#edf4ff}#tabbar .ms{font-size:24px}
 </style></head>
-<body class="bg-surface text-on-surface antialiased">
+<body class="bg-surface text-on-surface antialiased"><a class="skip" href="#main-content">Skip to content</a>
 
 <div id="gate" class="fixed inset-0 z-[100] bg-surface grid place-items-center p-6">
   <form id="gate-form" class="card p-8 w-full max-w-sm">
@@ -92,7 +105,7 @@
     <button id="refresh" class="btn s"><span class="ms">refresh</span><span class="hidden sm:inline">Refresh</span></button></div>
 </header>
 
-<main class="pt-16"><div class="p-3 sm:p-6 max-w-[1500px] mx-auto min-w-0">
+<main id="main-content" class="pt-16" tabindex="-1"><div class="p-3 sm:p-6 max-w-[1500px] mx-auto min-w-0">
   <section id="v-dash" class="view on space-y-6"></section>
   <section id="v-attraction" class="view space-y-6"></section>
   <section id="v-pipeline" class="view space-y-4"></section>
